@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-21T15:24:25",
+  "updatedAt": "2026-12-21T15:29:28",
   "matchId": "180e1d99-7962-4254-87be-4388b6fe7a05",
   "matchName": "Australia vs New Zealand, 2nd Test, New Zealand tour of Australia, 2026-27",
   "venue": "Adelaide Oval, Adelaide",
-  "statusText": "Day 5: 2nd Session - Australia need 211 runs",
+  "statusText": "Day 5: 2nd Session - Australia need 206 runs",
   "matchEnded": false,
-  "dailyHitsUsed": 95,
+  "dailyHitsUsed": 97,
   "dailyHitCap": 1500,
   "batTeam": "AUSTRALIA",
   "bowlTeam": "NEW ZEALAND",
-  "runs": 140,
+  "runs": 145,
   "wickets": 3,
-  "overs": "44.4",
+  "overs": "45.4",
   "target": 351,
   "innings": [
     {
@@ -34,9 +34,9 @@
     },
     {
       "inning": "Australia,New Zealand Inning 2",
-      "r": 140,
+      "r": 145,
       "w": 3,
-      "o": "44.4"
+      "o": "45.4"
     }
   ],
   "scorecard": [
@@ -701,6 +701,11 @@
     {
       "overs": "44.4",
       "runs": 140,
+      "wickets": 3
+    },
+    {
+      "overs": "45.4",
+      "runs": 145,
       "wickets": 3
     }
   ]
