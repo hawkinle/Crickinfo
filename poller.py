@@ -403,7 +403,7 @@ def main() -> None:
         if not in_play_hours(now, start_t, end_t):
             print(f"[{now:%H:%M:%S}] Outside play hours ({start_t:%H:%M}-{end_t:%H:%M})")
             if args.once:
-                return
+                raise SystemExit(2)
             time.sleep(60)
             continue
 
@@ -411,7 +411,7 @@ def main() -> None:
         if not can_ping(usage, 1):
             print(f"[{now:%H:%M:%S}] Daily hit cap ({cap}) reached")
             if args.once:
-                return
+                raise SystemExit(2)
             time.sleep(300)
             continue
 
@@ -495,6 +495,9 @@ def main() -> None:
         )
 
         if args.once:
+            if out["matchEnded"]:
+                print(f"[{now:%H:%M:%S}] Match ended — stopping loop.")
+                raise SystemExit(2)
             return
 
         if out["matchEnded"]:
