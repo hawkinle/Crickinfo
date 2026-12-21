@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-21T15:06:36",
+  "updatedAt": "2026-12-21T15:09:09",
   "matchId": "180e1d99-7962-4254-87be-4388b6fe7a05",
   "matchName": "Australia vs New Zealand, 2nd Test, New Zealand tour of Australia, 2026-27",
   "venue": "Adelaide Oval, Adelaide",
   "statusText": "Day 5: 2nd Session - Australia need 216 runs",
   "matchEnded": false,
-  "dailyHitsUsed": 88,
+  "dailyHitsUsed": 89,
   "dailyHitCap": 1500,
   "batTeam": "AUSTRALIA",
   "bowlTeam": "NEW ZEALAND",
@@ -564,11 +564,11 @@
         {
           "name": "Matt Renshaw",
           "dismissal": "batting",
-          "r": 44,
-          "b": 103,
+          "r": 46,
+          "b": 112,
           "fours": 5,
           "sixes": 1,
-          "sr": 42.72,
+          "sr": 41.07,
           "notOut": true
         },
         {
@@ -584,38 +584,38 @@
         {
           "name": "Steven Smith",
           "dismissal": "batting",
-          "r": 9,
-          "b": 32,
-          "fours": 1,
+          "r": 16,
+          "b": 45,
+          "fours": 2,
           "sixes": 0,
-          "sr": 28.13,
+          "sr": 35.56,
           "notOut": true
         }
       ],
       "bowling": [
         {
           "name": "Nathan Smith",
-          "o": "10.2",
+          "o": "12",
           "m": 1,
-          "r": 27,
+          "r": 33,
           "w": 0,
-          "eco": 2.6
+          "eco": 2.8
         },
         {
           "name": "Michael Rae",
-          "o": "9",
+          "o": "10",
           "m": 0,
-          "r": 39,
+          "r": 41,
           "w": 0,
-          "eco": 4.3
+          "eco": 4.1
         },
         {
           "name": "Jacob Duffy",
-          "o": "5",
+          "o": "6",
           "m": 2,
-          "r": 15,
+          "r": 16,
           "w": 0,
-          "eco": 3.0
+          "eco": 2.7
         },
         {
           "name": "Rachin Ravindra",
