@@ -1,0 +1,58 @@
+name: Poll Australian Test Live Score (2.5m)
+
+on:
+  schedule:
+    # Every 5 minutes during 23:00–12:55 UTC (10:00–23:55 AEDT); each run polls twice (0s and +150s)
+    - cron: '*/5 23,0-12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: poll-test-live
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure git bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Poll #1 (0s) and push if changed
+        env:
+          CRICAPI_KEY: ${{ secrets.CRICAPI_KEY }}
+          TZ: Australia/Sydney
+        run: |
+          python3 poller.py --once --start 10:00 --end 22:30
+          if ! git diff --quiet live_state.json; then
+            git add live_state.json
+            git commit -m "chore: update live Test match state"
+            git push
+          fi
+
+      - name: Wait 2.5 minutes then Poll #2 (+150s) on scheduled runs
+        if: github.event_name == 'schedule'
+        env:
+          CRICAPI_KEY: ${{ secrets.CRICAPI_KEY }}
+          TZ: Australia/Sydney
+        run: |
+          sleep 150
+          git pull --rebase --autostash
+          python3 poller.py --once --start 10:00 --end 22:30
+          if ! git diff --quiet live_state.json; then
+            git add live_state.json
+            git commit -m "chore: update live Test match state"
+            git push
+          fi

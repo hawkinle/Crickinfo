@@ -19,6 +19,19 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+try:
+    from zoneinfo import ZoneInfo
+
+    AUS_TZ = ZoneInfo("Australia/Sydney")
+except Exception:
+    AUS_TZ = None
+
+
+def aus_now() -> dt.datetime:
+    if AUS_TZ is not None:
+        return dt.datetime.now(AUS_TZ).replace(tzinfo=None)
+    return dt.datetime.now()
+
 BASE_DIR = Path(__file__).resolve().parent
 USAGE_FILE = BASE_DIR / ".api_usage.json"
 OUTPUT_FILE = BASE_DIR / "live_state.json"
@@ -42,16 +55,35 @@ def load_api_key() -> str:
     )
 
 
+def load_prev_state() -> dict:
+    if OUTPUT_FILE.exists():
+        try:
+            data = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {}
+
+
 def load_usage() -> dict:
-    today = dt.date.today().isoformat()
+    today = aus_now().date().isoformat()
+    usage = {"date": today, "hits": 0, "limit": 2000}
     if USAGE_FILE.exists():
         try:
             data = json.loads(USAGE_FILE.read_text(encoding="utf-8"))
             if data.get("date") == today:
-                return data
+                usage = data
         except (json.JSONDecodeError, OSError):
             pass
-    return {"date": today, "hits": 0, "limit": 2000}
+    # On ephemeral runners (GitHub Actions), seed hit count from live_state.json if same day
+    prev = load_prev_state()
+    prev_updated = str(prev.get("updatedAt", ""))
+    if prev_updated.startswith(today):
+        prev_hits = prev.get("dailyHitsUsed")
+        if isinstance(prev_hits, int) and prev_hits > usage.get("hits", 0):
+            usage["hits"] = prev_hits
+    return usage
 
 
 def save_usage(usage: dict) -> None:
@@ -66,7 +98,7 @@ def effective_daily_cap(usage: dict) -> int:
 
 
 def can_ping(usage: dict, needed: int = 1) -> bool:
-    today = dt.date.today().isoformat()
+    today = aus_now().date().isoformat()
     if usage.get("date") != today:
         usage["date"] = today
         usage["hits"] = 0
@@ -76,7 +108,7 @@ def can_ping(usage: dict, needed: int = 1) -> bool:
 def api_get(endpoint: str, params: dict, usage: dict) -> dict | None:
     cap = effective_daily_cap(usage)
     if not can_ping(usage, 1):
-        print(f"[{dt.datetime.now():%H:%M:%S}] Daily cap ({cap}) reached — skipping {endpoint}")
+        print(f"[{aus_now():%H:%M:%S}] Daily cap ({cap}) reached — skipping {endpoint}")
         return None
 
     query = urllib.parse.urlencode(params)
@@ -89,7 +121,7 @@ def api_get(endpoint: str, params: dict, usage: dict) -> dict | None:
         with urllib.request.urlopen(req, timeout=15) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        print(f"[{dt.datetime.now():%H:%M:%S}] API error ({endpoint}): {exc}")
+        print(f"[{aus_now():%H:%M:%S}] API error ({endpoint}): {exc}")
         return None
 
     api_info = payload.get("info") or {}
@@ -100,7 +132,7 @@ def api_get(endpoint: str, params: dict, usage: dict) -> dict | None:
     save_usage(usage)
 
     if payload.get("status") != "success":
-        print(f"[{dt.datetime.now():%H:%M:%S}] API non-success ({endpoint}): {payload.get('reason', payload)}")
+        print(f"[{aus_now():%H:%M:%S}] API non-success ({endpoint}): {payload.get('reason', payload)}")
         return None
     return payload
 
@@ -321,13 +353,30 @@ def write_live_state(state: dict) -> None:
     tmp.replace(OUTPUT_FILE)
 
 
+def meaningful_state_diff(prev: dict, cur: dict) -> bool:
+    keys = (
+        "matchId",
+        "runs",
+        "wickets",
+        "overs",
+        "target",
+        "statusText",
+        "matchEnded",
+        "innings",
+        "scorecard",
+        "balls",
+    )
+    return any(prev.get(k) != cur.get(k) for k in keys)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Poll CricketData.org for Australian Test matches.")
-    parser.add_argument("--start", default="10:00", help="Play hours start HH:MM local (default 10:00)")
-    parser.add_argument("--end", default="18:30", help="Play hours end HH:MM local (default 18:30)")
+    parser.add_argument("--start", default="10:00", help="Play hours start HH:MM AEST/AEDT (default 10:00)")
+    parser.add_argument("--end", default="18:30", help="Play hours end HH:MM AEST/AEDT (default 18:30)")
     parser.add_argument("--day-night", action="store_true", help="Use Adelaide D/N hours (14:00–22:30)")
     parser.add_argument("--interval", type=int, default=45, help="Poll interval seconds (default 45)")
     parser.add_argument("--match-id", default="", help="Optional specific CricketData match UUID")
+    parser.add_argument("--once", action="store_true", help="Run a single poll cycle and exit cleanly")
     args = parser.parse_args()
 
     start_t = parse_hhmm("14:00" if args.day_night else args.start)
@@ -336,37 +385,47 @@ def main() -> None:
 
     api_key = load_api_key()
     usage = load_usage()
+    prev_state = load_prev_state()
     match_id = args.match_id.strip() or None
+    if not match_id and prev_state.get("matchId") and not prev_state.get("matchEnded", False):
+        match_id = str(prev_state["matchId"])
     last_discovery = 0.0
 
     cap = effective_daily_cap(usage)
     print(
-        f"Poller started | Play window {start_t:%H:%M}-{end_t:%H:%M} | "
+        f"Poller started | Play window {start_t:%H:%M}-{end_t:%H:%M} (Australia/Sydney) | "
         f"Interval {interval}s | Cap {cap}/day (hard {DAILY_HIT_CAP}) | Used today: {usage['hits']}"
+        f"{' | Mode: once' if args.once else ''}"
     )
 
     while True:
-        now = dt.datetime.now()
+        now = aus_now()
         if not in_play_hours(now, start_t, end_t):
-            print(f"[{now:%H:%M:%S}] Outside play hours ({start_t:%H:%M}-{end_t:%H:%M}) — sleeping 60s")
+            print(f"[{now:%H:%M:%S}] Outside play hours ({start_t:%H:%M}-{end_t:%H:%M})")
+            if args.once:
+                return
             time.sleep(60)
             continue
 
         cap = effective_daily_cap(usage)
         if not can_ping(usage, 1):
-            print(f"[{now:%H:%M:%S}] Daily hit cap ({cap}) reached — sleeping 5m")
+            print(f"[{now:%H:%M:%S}] Daily hit cap ({cap}) reached")
+            if args.once:
+                return
             time.sleep(300)
             continue
 
         # Discover Australian Test match if not pinned (re-check every 15m if none found)
-        if not match_id or (time.time() - last_discovery > 900 and not OUTPUT_FILE.exists()):
+        if not match_id or (not args.once and time.time() - last_discovery > 900 and not OUTPUT_FILE.exists()):
             m = find_australian_test(api_key, usage)
             last_discovery = time.time()
             if m:
                 match_id = m["id"]
                 print(f"[{now:%H:%M:%S}] Found match: {m.get('name')} ({match_id})")
             else:
-                print(f"[{now:%H:%M:%S}] No active Australian Test found — sleeping 5m")
+                print(f"[{now:%H:%M:%S}] No active Australian Test found")
+                if args.once:
+                    return
                 time.sleep(300)
                 continue
 
@@ -381,6 +440,8 @@ def main() -> None:
                     info = fallback_res.get("data") or {}
 
         if not info_res or not info:
+            if args.once:
+                return
             time.sleep(interval)
             continue
 
@@ -395,14 +456,10 @@ def main() -> None:
                 balls = normalize_bbb(bbb_res, chase["batTeam"])
 
         # Preserve snapshot worm points when bbbEnabled is false
+        prev_state = load_prev_state()
         snapshots = []
-        if OUTPUT_FILE.exists():
-            try:
-                prev = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
-                if prev.get("matchId") == match_id:
-                    snapshots = prev.get("snapshots") or []
-            except (json.JSONDecodeError, OSError):
-                pass
+        if prev_state.get("matchId") == match_id:
+            snapshots = prev_state.get("snapshots") or []
         snap = {"overs": chase["overs"], "runs": chase["runs"], "wickets": chase["wickets"]}
         if not snapshots or snapshots[-1] != snap:
             snapshots.append(snap)
@@ -422,12 +479,23 @@ def main() -> None:
             "balls": balls,
             "snapshots": snapshots,
         }
+
+        if args.once and prev_state and not meaningful_state_diff(prev_state, out):
+            print(
+                f"[{now:%H:%M:%S}] No score/status change ({chase['batTeam']} {chase['runs']}-{chase['wickets']} "
+                f"{chase['overs']} ov) — skipping write | Hits today: {usage['hits']}/{out['dailyHitCap']}"
+            )
+            return
+
         write_live_state(out)
         print(
             f"[{now:%H:%M:%S}] {chase['batTeam']} {chase['runs']}-{chase['wickets']} "
             f"({chase['overs']} ov) | Target {chase['target']} | "
             f"Cards: {len(scorecard)} | Hits today: {usage['hits']}/{out['dailyHitCap']}"
         )
+
+        if args.once:
+            return
 
         if out["matchEnded"]:
             print(f"[{now:%H:%M:%S}] Match ended — stopping poller.")
