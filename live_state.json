@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-21T14:41:17",
+  "updatedAt": "2026-12-21T14:51:23",
   "matchId": "180e1d99-7962-4254-87be-4388b6fe7a05",
   "matchName": "Australia vs New Zealand, 2nd Test, New Zealand tour of Australia, 2026-27",
   "venue": "Adelaide Oval, Adelaide",
   "statusText": "Day 5: 2nd Session - Australia need 233 runs",
   "matchEnded": false,
-  "dailyHitsUsed": 78,
+  "dailyHitsUsed": 82,
   "dailyHitCap": 1500,
   "batTeam": "AUSTRALIA",
   "bowlTeam": "NEW ZEALAND",
@@ -564,11 +564,11 @@
         {
           "name": "Matt Renshaw",
           "dismissal": "batting",
-          "r": 37,
-          "b": 84,
+          "r": 44,
+          "b": 103,
           "fours": 5,
-          "sixes": 0,
-          "sr": 44.05,
+          "sixes": 1,
+          "sr": 42.72,
           "notOut": true
         },
         {
@@ -584,28 +584,28 @@
         {
           "name": "Steven Smith",
           "dismissal": "batting",
-          "r": 1,
-          "b": 18,
-          "fours": 0,
+          "r": 9,
+          "b": 32,
+          "fours": 1,
           "sixes": 0,
-          "sr": 5.56,
+          "sr": 28.13,
           "notOut": true
         }
       ],
       "bowling": [
         {
           "name": "Nathan Smith",
-          "o": "8",
+          "o": "10.2",
           "m": 1,
-          "r": 24,
+          "r": 27,
           "w": 0,
-          "eco": 3.0
+          "eco": 2.6
         },
         {
           "name": "Michael Rae",
-          "o": "6",
+          "o": "9",
           "m": 0,
-          "r": 26,
+          "r": 39,
           "w": 0,
           "eco": 4.3
         },
