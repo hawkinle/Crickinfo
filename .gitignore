@@ -1,0 +1,9 @@
+.env
+.env.*
+*.key
+*.secret
+.api_usage.json
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store

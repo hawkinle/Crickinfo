@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adelaide Oval 1911 — Full Heritage Scoreboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="ground-adelaide">
+  <div class="page-wrap">
+    <div class="perspective-stage">
+      <div class="building-wrapper">
+        <!-- 1911 Edwardian Roof & 1912 Roman-Numeral Clock Tower -->
+        <svg class="pavilion-crown" viewBox="0 0 1000 175" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <!-- Weather Vane (1930s) -->
+          <line x1="500" y1="6" x2="500" y2="32" stroke="#2c2419" stroke-width="3" />
+          <line x1="478" y1="15" x2="522" y2="15" stroke="#2c2419" stroke-width="2.5" />
+          <polygon points="522,15 513,11 513,19" fill="#d49e4a" stroke="#2c2419" stroke-width="1" />
+          <polygon points="478,15 486,10 486,20" fill="#2c2419" />
+          <circle cx="500" cy="30" r="4" fill="#d49e4a" stroke="#2c2419" stroke-width="1.2" />
+
+          <!-- Domed Cupola (1912) -->
+          <path d="M446,66 Q452,32 500,28 Q548,32 554,66 Z" fill="#2d5a46" stroke="#183226" stroke-width="2" />
+          <path d="M466,64 Q472,38 500,32 Q528,38 534,64" fill="none" stroke="rgba(240,231,207,0.22)" stroke-width="2" />
+          <rect x="440" y="64" width="120" height="8" rx="1" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+
+          <!-- Left & Right Louvered Side Turrets -->
+          <g>
+            <polygon points="108,118 148,74 188,118" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+            <rect x="118" y="114" width="60" height="24" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+            <rect x="130" y="120" width="36" height="12" fill="#183524" stroke="#5b503b" stroke-width="1" />
+            <line x1="148" y1="74" x2="148" y2="54" stroke="#2c2419" stroke-width="2.5" />
+            <circle cx="148" cy="54" r="3" fill="#d49e4a" />
+          </g>
+          <g>
+            <polygon points="812,118 852,74 892,118" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+            <rect x="822" y="114" width="60" height="24" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+            <rect x="834" y="120" width="36" height="12" fill="#183524" stroke="#5b503b" stroke-width="1" />
+            <line x1="852" y1="74" x2="852" y2="54" stroke="#2c2419" stroke-width="2.5" />
+            <circle cx="852" cy="54" r="3" fill="#d49e4a" />
+          </g>
+
+          <!-- Main Pitched Terracotta Roof -->
+          <polygon points="28,162 96,118 904,118 972,162" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+          <polygon points="48,160 112,123 888,123 952,160" fill="none" stroke="rgba(255,230,210,0.18)" stroke-width="2" />
+
+          <!-- Central Clock Tower Body -->
+          <rect x="436" y="72" width="128" height="90" fill="#183524" stroke="#f0e7cf" stroke-width="4" />
+          <rect x="444" y="80" width="112" height="74" fill="none" stroke="#c9a74b" stroke-width="1.5" />
+
+          <!-- Live Roman-Numeral Clock Face -->
+          <circle cx="500" cy="117" r="34" fill="#f7f1de" stroke="#2b2419" stroke-width="4" />
+          <circle cx="500" cy="117" r="30" fill="none" stroke="#8a7442" stroke-width="1" />
+          <g fill="#1c1914" font-family="Georgia, serif" font-weight="700" font-size="9" text-anchor="middle">
+            <text x="500" y="96">XII</text>
+            <text x="522" y="120">III</text>
+            <text x="500" y="143">VI</text>
+            <text x="478" y="120">IX</text>
+          </g>
+          <g stroke="#2b2419" stroke-width="1.5">
+            <line x1="515" y1="92" x2="513" y2="96" />
+            <line x1="525" y1="103" x2="521" y2="105" />
+            <line x1="525" y1="131" x2="521" y2="129" />
+            <line x1="515" y1="142" x2="513" y2="138" />
+            <line x1="485" y1="142" x2="487" y2="138" />
+            <line x1="475" y1="131" x2="479" y2="129" />
+            <line x1="475" y1="103" x2="479" y2="105" />
+            <line x1="485" y1="92" x2="487" y2="96" />
+          </g>
+          <line id="clockHour" x1="500" y1="117" x2="500" y2="100" stroke="#181512" stroke-width="3.2" stroke-linecap="round" />
+          <line id="clockMinute" x1="500" y1="117" x2="500" y2="92" stroke="#181512" stroke-width="2.2" stroke-linecap="round" />
+          <line id="clockSecond" x1="500" y1="117" x2="500" y2="89" stroke="#a63226" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="500" cy="117" r="3" fill="#2b2419" />
+
+          <!-- Edwardian Fascia Eave & Cream Trim -->
+          <rect x="6" y="158" width="988" height="17" fill="#f0e7cf" stroke="#5b503b" stroke-width="2" />
+          <rect x="6" y="170" width="988" height="5" fill="#183524" />
+          <g fill="#183524" font-family="Oswald, sans-serif" font-weight="700" font-size="10" letter-spacing="3">
+            <text x="220" y="169" text-anchor="middle">EST. 1911 &bull; NORTHERN MOUND</text>
+            <text x="780" y="169" text-anchor="middle">SOUTH AUSTRALIA &bull; TEST MATCH</text>
+          </g>
+        </svg>
+
+        <!-- Main 4-Storey Timber Scoreboard Structure -->
+        <main class="scoreboard-shell" aria-label="Full Heritage Adelaide Oval Scoreboard">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <!-- Dual-Page Timber Navigation -->
+          <nav class="board-nav" aria-label="Scoreboard pages">
+            <a href="index.html" class="nav-tab">WIN % &amp; WORM</a>
+            <a href="scoreboard.html" class="nav-tab active">FULL SCOREBOARD</a>
+          </nav>
+
+          <!-- Storey 1: Match & All-Innings Header -->
+          <section aria-label="Match Summary and Innings">
+            <div class="board-header">
+              <div class="ground-badge">
+                <span class="ground-name" id="sbGroundTitle">ADELAIDE OVAL</span>
+                <span class="ground-sub" id="sbMatchName">WAITING FOR LIVE TEST MATCH DATA</span>
+              </div>
+              <div class="plaque-meta" id="sbStatusBadge">STATUS: STANDBY</div>
+            </div>
+
+            <div class="innings-strip" id="inningsStrip">
+              <div class="inn-plate"><div class="inn-plate-lbl">1ST INNINGS</div><div class="inn-plate-score">&mdash;</div><div class="inn-plate-ov">&mdash;</div></div>
+              <div class="inn-plate"><div class="inn-plate-lbl">2ND INNINGS</div><div class="inn-plate-score">&mdash;</div><div class="inn-plate-ov">&mdash;</div></div>
+              <div class="inn-plate"><div class="inn-plate-lbl">3RD INNINGS</div><div class="inn-plate-score">&mdash;</div><div class="inn-plate-ov">&mdash;</div></div>
+              <div class="inn-plate"><div class="inn-plate-lbl">4TH INNINGS</div><div class="inn-plate-score">&mdash;</div><div class="inn-plate-ov">&mdash;</div></div>
+            </div>
+          </section>
+
+          <!-- Storey 2: Main Hanging Number Plates -->
+          <section class="storey-tier" aria-label="Main Hanging Number Plates">
+            <div class="storey-heading">
+              <h2 class="storey-title" id="sbBattingTeamHeading">BATTING SIDE</h2>
+              <span class="plaque-meta" id="sbMatchStatusText">&mdash;</span>
+            </div>
+            <div class="hang-grid">
+              <div class="hang-plate">
+                <div class="hang-lbl">TOTAL</div>
+                <div class="hang-num" id="sbTotal">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">WKTS</div>
+                <div class="hang-num" id="sbWkts">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">OVERS</div>
+                <div class="hang-num" id="sbOvers">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">LAST WKT</div>
+                <div class="hang-num hang-small" id="sbLastWkt">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">TARGET</div>
+                <div class="hang-num" id="sbTarget">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">TO WIN</div>
+                <div class="hang-num" id="sbToWin">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">CURR RR</div>
+                <div class="hang-num" id="sbCrr">&mdash;</div>
+              </div>
+              <div class="hang-plate">
+                <div class="hang-lbl">REQ'D RR</div>
+                <div class="hang-num" id="sbRrr">&mdash;</div>
+              </div>
+            </div>
+
+            <div class="stats-strip" aria-label="Live Test Match Stats">
+              <div class="mini-plate">
+                <div class="mini-lbl">NEW BALL</div>
+                <div class="mini-val" id="sbNewBall">&mdash;</div>
+                <div class="mini-sub" id="sbNewBallSub">&mdash;</div>
+              </div>
+              <div class="mini-plate">
+                <div class="mini-lbl">PARTNERSHIP</div>
+                <div class="mini-val" id="sbPartnership">&mdash;</div>
+                <div class="mini-sub" id="sbPartnershipSub">&mdash;</div>
+              </div>
+              <div class="mini-plate">
+                <div class="mini-lbl" id="sbLast10Label">LAST 10 OV</div>
+                <div class="mini-val" id="sbLast10">&mdash;</div>
+                <div class="mini-sub" id="sbLast10Sub">&mdash;</div>
+              </div>
+            </div>
+
+            <div class="crease-strip" id="sbCreaseStrip" aria-label="Batters at the Crease" hidden>
+              <span class="crease-title">AT THE CREASE</span>
+              <div class="crease-batters" id="sbCreaseBatters"></div>
+            </div>
+          </section>
+
+          <!-- Storey 3: Batsmen Card -->
+          <section class="storey-tier" aria-label="Batting Card">
+            <div class="storey-heading">
+              <h2 class="storey-title">BATSMEN</h2>
+              <div class="inn-tabs" id="inningsTabs" role="tablist" aria-label="Select innings scorecard"></div>
+            </div>
+            <div class="table-scroll" id="battingContainer">
+              <div class="empty-slate">Waiting for live scorecard snapshot from poller...</div>
+            </div>
+          </section>
+
+          <!-- Storey 4: Bowlers Card & Live Win % Plaque -->
+          <section class="storey-tier" aria-label="Bowling Figures and Win Probability">
+            <div class="storey-heading">
+              <h2 class="storey-title">BOWLERS</h2>
+              <span class="plaque-meta" id="sbCardInningLabel">&mdash;</span>
+            </div>
+            <div class="table-scroll" id="bowlingContainer">
+              <div class="empty-slate">Waiting for live bowling figures from poller...</div>
+            </div>
+
+            <div class="win-plaque">
+              <div class="win-plaque-vals">
+                <span class="wp-win" id="sbWinPct">WIN: &mdash;</span>
+                <span class="wp-draw" id="sbDrawPct">DRAW: &mdash;</span>
+                <span class="wp-loss" id="sbLossPct">LOSS: &mdash;</span>
+              </div>
+              <div class="plaque-meta" id="sbMetaLine">
+                <a href="index.html" style="color: #e8c35a;">Open Win % &amp; Worm &rarr;</a>
+              </div>
+            </div>
+          </section>
+
+          <footer class="board-footer">
+            <span id="sbUpdatedAt">Last updated: &mdash;</span>
+            <span id="sbHitsBadge">API usage: &mdash;</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foreground: Northern Mound Grass & White Picket Fence -->
+  <div class="oval-foreground" aria-hidden="true">
+    <div class="picket-fence"></div>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="scoreboard.js"></script>
+</body>
+</html>

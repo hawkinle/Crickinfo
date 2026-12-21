@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adelaide Oval 1911 Scoreboard — Win % &amp; Worm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="ground-adelaide">
+  <div class="page-wrap">
+    <div class="perspective-stage">
+      <div class="building-wrapper">
+        <!-- 1911 Edwardian Roof & 1912 Roman-Numeral Clock Tower -->
+        <svg class="pavilion-crown" viewBox="0 0 1000 175" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <!-- Weather Vane (1930s) -->
+          <line x1="500" y1="6" x2="500" y2="32" stroke="#2c2419" stroke-width="3" />
+          <line x1="478" y1="15" x2="522" y2="15" stroke="#2c2419" stroke-width="2.5" />
+          <polygon points="522,15 513,11 513,19" fill="#d49e4a" stroke="#2c2419" stroke-width="1" />
+          <polygon points="478,15 486,10 486,20" fill="#2c2419" />
+          <circle cx="500" cy="30" r="4" fill="#d49e4a" stroke="#2c2419" stroke-width="1.2" />
+
+          <!-- Domed Cupola (1912) -->
+          <path d="M446,66 Q452,32 500,28 Q548,32 554,66 Z" fill="#2d5a46" stroke="#183226" stroke-width="2" />
+          <path d="M466,64 Q472,38 500,32 Q528,38 534,64" fill="none" stroke="rgba(240,231,207,0.22)" stroke-width="2" />
+          <rect x="440" y="64" width="120" height="8" rx="1" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+
+          <!-- Left & Right Louvered Side Turrets -->
+          <g>
+            <polygon points="108,118 148,74 188,118" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+            <rect x="118" y="114" width="60" height="24" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+            <rect x="130" y="120" width="36" height="12" fill="#183524" stroke="#5b503b" stroke-width="1" />
+            <line x1="148" y1="74" x2="148" y2="54" stroke="#2c2419" stroke-width="2.5" />
+            <circle cx="148" cy="54" r="3" fill="#d49e4a" />
+          </g>
+          <g>
+            <polygon points="812,118 852,74 892,118" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+            <rect x="822" y="114" width="60" height="24" fill="#f0e7cf" stroke="#5b503b" stroke-width="1.5" />
+            <rect x="834" y="120" width="36" height="12" fill="#183524" stroke="#5b503b" stroke-width="1" />
+            <line x1="852" y1="74" x2="852" y2="54" stroke="#2c2419" stroke-width="2.5" />
+            <circle cx="852" cy="54" r="3" fill="#d49e4a" />
+          </g>
+
+          <!-- Main Pitched Terracotta Roof -->
+          <polygon points="28,162 96,118 904,118 972,162" fill="#8e3b2b" stroke="#4f1e14" stroke-width="2" />
+          <polygon points="48,160 112,123 888,123 952,160" fill="none" stroke="rgba(255,230,210,0.18)" stroke-width="2" />
+
+          <!-- Central Clock Tower Body -->
+          <rect x="436" y="72" width="128" height="90" fill="#183524" stroke="#f0e7cf" stroke-width="4" />
+          <rect x="444" y="80" width="112" height="74" fill="none" stroke="#c9a74b" stroke-width="1.5" />
+
+          <!-- Live Roman-Numeral Clock Face -->
+          <circle cx="500" cy="117" r="34" fill="#f7f1de" stroke="#2b2419" stroke-width="4" />
+          <circle cx="500" cy="117" r="30" fill="none" stroke="#8a7442" stroke-width="1" />
+          <g fill="#1c1914" font-family="Georgia, serif" font-weight="700" font-size="9" text-anchor="middle">
+            <text x="500" y="96">XII</text>
+            <text x="522" y="120">III</text>
+            <text x="500" y="143">VI</text>
+            <text x="478" y="120">IX</text>
+          </g>
+          <!-- Subtle hour ticks -->
+          <g stroke="#2b2419" stroke-width="1.5">
+            <line x1="515" y1="92" x2="513" y2="96" />
+            <line x1="525" y1="103" x2="521" y2="105" />
+            <line x1="525" y1="131" x2="521" y2="129" />
+            <line x1="515" y1="142" x2="513" y2="138" />
+            <line x1="485" y1="142" x2="487" y2="138" />
+            <line x1="475" y1="131" x2="479" y2="129" />
+            <line x1="475" y1="103" x2="479" y2="105" />
+            <line x1="485" y1="92" x2="487" y2="96" />
+          </g>
+          <!-- Clock Hands (rotated dynamically by JS) -->
+          <line id="clockHour" x1="500" y1="117" x2="500" y2="100" stroke="#181512" stroke-width="3.2" stroke-linecap="round" />
+          <line id="clockMinute" x1="500" y1="117" x2="500" y2="92" stroke="#181512" stroke-width="2.2" stroke-linecap="round" />
+          <line id="clockSecond" x1="500" y1="117" x2="500" y2="89" stroke="#a63226" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="500" cy="117" r="3" fill="#2b2419" />
+
+          <!-- Edwardian Fascia Eave & Cream Trim -->
+          <rect x="6" y="158" width="988" height="17" fill="#f0e7cf" stroke="#5b503b" stroke-width="2" />
+          <rect x="6" y="170" width="988" height="5" fill="#183524" />
+          <g fill="#183524" font-family="Oswald, sans-serif" font-weight="700" font-size="10" letter-spacing="3">
+            <text x="220" y="169" text-anchor="middle">EST. 1911 &bull; NORTHERN MOUND</text>
+            <text x="780" y="169" text-anchor="middle">SOUTH AUSTRALIA &bull; TEST MATCH</text>
+          </g>
+        </svg>
+
+        <!-- Main Timber Scoreboard Structure -->
+        <header class="scoreboard-shell" aria-label="Test Match Scoreboard">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <!-- Dual-Page Timber Navigation -->
+          <nav class="board-nav" aria-label="Scoreboard pages">
+            <a href="index.html" class="nav-tab active">WIN % &amp; WORM</a>
+            <a href="scoreboard.html" class="nav-tab">FULL SCOREBOARD</a>
+          </nav>
+
+          <!-- Ground Banner -->
+          <div class="board-header">
+            <div class="ground-badge">
+              <span class="ground-name" id="groundTitle">ADELAIDE OVAL</span>
+              <span class="ground-sub" id="matchTitle">TEST MATCH &bull; 4TH INNINGS CHASE</span>
+            </div>
+            <div class="board-controls-top">
+              <div class="segmented" role="group" aria-label="Ground style">
+                <button type="button" class="seg-btn" data-ground="SCG">SCG</button>
+                <button type="button" class="seg-btn active" data-ground="ADELAIDE">ADELAIDE</button>
+              </div>
+              <button type="button" class="brass-btn" id="openSetupBtn">MATCH SETUP</button>
+            </div>
+          </div>
+
+          <!-- Main Score Plates -->
+          <section class="main-plates">
+            <div class="plate plate-total">
+              <div class="plate-label" id="battingTeamLabel">AUSTRALIA</div>
+              <div class="plate-value big-score" id="scoreDisplay">0 - 0</div>
+              <div class="plate-sub" id="oversDisplay">0.0 OVERS</div>
+            </div>
+
+            <div class="plate plate-target">
+              <div class="plate-label">TARGET</div>
+              <div class="plate-value" id="targetDisplay">285</div>
+              <div class="plate-sub" id="neededDisplay">NEED 285 FROM 90.0 OV</div>
+            </div>
+
+            <div class="plate plate-rates">
+              <div class="rate-row">
+                <span class="rate-lbl">CURR RR</span>
+                <span class="rate-num" id="crrDisplay">0.00</span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-lbl">REQ'D RR</span>
+                <span class="rate-num" id="rrrDisplay">3.17</span>
+              </div>
+              <div class="rate-row">
+                <span class="rate-lbl">BALLS LEFT</span>
+                <span class="rate-num" id="ballsLeftDisplay">540</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Top 4 Test Stats Strip -->
+          <section class="stats-strip" aria-label="Live Test Match Stats">
+            <div class="mini-plate">
+              <div class="mini-lbl">NEW BALL</div>
+              <div class="mini-val" id="newBallDisplay">80.0 OV</div>
+              <div class="mini-sub" id="newBallSub">480 BALLS TO NEW BALL</div>
+            </div>
+            <div class="mini-plate">
+              <div class="mini-lbl">PARTNERSHIP</div>
+              <div class="mini-val" id="partnershipDisplay">0 (0)</div>
+              <div class="mini-sub" id="partnershipSub">OPENING STAND</div>
+            </div>
+            <div class="mini-plate">
+              <div class="mini-lbl" id="last10Label">LAST 10 OV</div>
+              <div class="mini-val" id="last10Display">&mdash;</div>
+              <div class="mini-sub" id="last10Sub">NO OVERS LOGGED YET</div>
+            </div>
+          </section>
+
+          <!-- Batters at the Crease Strip -->
+          <section class="crease-strip" id="creaseStrip" aria-label="Batters at the Crease" hidden>
+            <span class="crease-title">AT THE CREASE</span>
+            <div class="crease-batters" id="creaseBatters"></div>
+          </section>
+
+          <!-- Win / Draw / Loss Probability Strip -->
+          <section class="prob-section" aria-label="Match Outcome Probabilities">
+            <div class="prob-plates">
+              <div class="prob-plate prob-win">
+                <span class="prob-lbl" id="winTeamLbl">BAT WIN</span>
+                <span class="prob-val" id="winPctDisplay">34.2%</span>
+              </div>
+              <div class="prob-plate prob-draw">
+                <span class="prob-lbl">DRAW</span>
+                <span class="prob-val" id="drawPctDisplay">28.5%</span>
+              </div>
+              <div class="prob-plate prob-loss">
+                <span class="prob-lbl" id="lossTeamLbl">BOWL WIN</span>
+                <span class="prob-val" id="lossPctDisplay">37.3%</span>
+              </div>
+            </div>
+            <div class="prob-bar-track" role="img" aria-label="Win Draw Loss probability bar">
+              <div class="prob-bar-seg seg-win" id="barWin" style="width: 34.2%"></div>
+              <div class="prob-bar-seg seg-draw" id="barDraw" style="width: 28.5%"></div>
+              <div class="prob-bar-seg seg-loss" id="barLoss" style="width: 37.3%"></div>
+            </div>
+            <div class="match-status-banner" id="matchStatusBanner">CHASE IN PROGRESS</div>
+          </section>
+
+          <!-- This Over & Ball-by-Ball Scorer -->
+          <section class="scorer-section">
+            <div class="this-over-row">
+              <span class="over-label">THIS OVER</span>
+              <div class="over-balls" id="thisOverBalls">
+                <span class="ball-empty">Waiting for first ball...</span>
+              </div>
+              <span class="over-runs-sum" id="thisOverSum">0 RUNS</span>
+            </div>
+
+            <div class="ball-pad" aria-label="Ball by ball input">
+              <button type="button" class="ball-btn dot" data-ball="0"><span>0</span><small>DOT</small></button>
+              <button type="button" class="ball-btn" data-ball="1"><span>1</span><small>RUN</small></button>
+              <button type="button" class="ball-btn" data-ball="2"><span>2</span><small>RUNS</small></button>
+              <button type="button" class="ball-btn" data-ball="3"><span>3</span><small>RUNS</small></button>
+              <button type="button" class="ball-btn boundary" data-ball="4"><span>4</span><small>FOUR</small></button>
+              <button type="button" class="ball-btn six" data-ball="6"><span>6</span><small>SIX</small></button>
+              <button type="button" class="ball-btn wicket" data-ball="W"><span>W</span><small>WICKET</small></button>
+              <button type="button" class="ball-btn extra" data-ball="WD"><span>WD</span><small>WIDE +1</small></button>
+              <button type="button" class="ball-btn extra" data-ball="NB"><span>NB</span><small>NO BALL +1</small></button>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="ctrl-btn" id="undoBtn">UNDO BALL</button>
+              <button type="button" class="ctrl-btn" id="resetBtn">RESET INNINGS</button>
+              <div class="preset-group">
+                <span class="preset-lbl">CLASSIC SCENARIOS:</span>
+                <button type="button" class="preset-btn" data-preset="fresh">Day 5 Fresh (285 / 90 ov)</button>
+                <button type="button" class="preset-btn" data-preset="headingley">Headingley '19 (73 / 1 wkt)</button>
+                <button type="button" class="preset-btn" data-preset="gabba">Gabba '21 (328 / 97 ov)</button>
+                <button type="button" class="preset-btn" data-preset="tight">Tight Finish (42 / 9 ov / 3 wkts)</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Worm Graph & Win % Trend -->
+          <section class="worm-section">
+            <div class="worm-header">
+              <div>
+                <h2 class="worm-title">THE WORM &amp; WIN % TRACKER</h2>
+                <p class="worm-sub">Cumulative runs vs required chase line &bull; red dots mark wickets</p>
+              </div>
+              <div class="worm-legend">
+                <span class="leg-item"><i class="swatch swatch-chase"></i> Chasing Team</span>
+                <span class="leg-item"><i class="swatch swatch-target"></i> Required Par Line</span>
+                <span class="leg-item"><i class="swatch swatch-wicket"></i> Wicket</span>
+                <span class="leg-item"><i class="swatch swatch-win"></i> Win %</span>
+              </div>
+            </div>
+
+            <div class="chart-frame">
+              <svg id="wormSvg" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Test match worm graph"></svg>
+              <div class="chart-tooltip" id="chartTooltip" hidden></div>
+            </div>
+
+            <div class="chart-frame chart-frame-small">
+              <svg id="winChartSvg" viewBox="0 0 820 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ball by ball win percentage graph"></svg>
+            </div>
+          </section>
+
+          <footer class="board-footer">
+            <span>Shortcuts: <kbd>0</kbd>-<kbd>4</kbd>, <kbd>6</kbd>, <kbd>W</kbd> wicket, <kbd>Z</kbd> undo</span>
+            <span>Model: 2-batter Semi-Markov Monte Carlo (5,000 runs/ball &bull; settling hazard, new ball &amp; draw-block)</span>
+          </footer>
+        </header>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foreground: Northern Mound Grass & White Picket Fence -->
+  <div class="oval-foreground" aria-hidden="true">
+    <div class="picket-fence"></div>
+  </div>
+
+  <!-- Match Setup Modal -->
+  <dialog id="setupDialog" class="setup-dialog">
+    <form method="dialog" id="setupForm" class="setup-form">
+      <div class="dialog-head">
+        <h3>MATCH &amp; INNINGS SETUP</h3>
+        <button type="button" class="close-x" id="closeSetupBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="form-grid">
+        <label>
+          <span>Ground</span>
+          <select id="inGround">
+            <option value="ADELAIDE">Adelaide Oval</option>
+            <option value="SCG">Sydney Cricket Ground (SCG)</option>
+          </select>
+        </label>
+        <label>
+          <span>Batting Team</span>
+          <input type="text" id="inBatTeam" value="AUSTRALIA" maxlength="18" />
+        </label>
+        <label>
+          <span>Bowling Team</span>
+          <input type="text" id="inBowlTeam" value="ENGLAND" maxlength="18" />
+        </label>
+        <label>
+          <span>Target Runs</span>
+          <input type="number" id="inTarget" value="285" min="1" max="999" />
+        </label>
+        <label>
+          <span>Total Overs in Chase</span>
+          <input type="number" id="inMaxOvers" value="90" min="1" max="200" />
+        </label>
+        <label>
+          <span>Current Score (Runs)</span>
+          <input type="number" id="inStartRuns" value="0" min="0" max="998" />
+        </label>
+        <label>
+          <span>Current Wickets Lost</span>
+          <input type="number" id="inStartWickets" value="0" min="0" max="9" />
+        </label>
+        <label>
+          <span>Overs Already Bowled (e.g. 42.3)</span>
+          <input type="text" id="inStartOvers" value="0.0" pattern="^\d+(\.[0-5])?$" />
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="ctrl-btn" id="cancelSetupBtn">CANCEL</button>
+        <button type="submit" class="brass-btn">APPLY STATE</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

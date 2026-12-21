@@ -1,0 +1,657 @@
+{
+  "updatedAt": "2026-12-21T14:00:09",
+  "matchId": "180e1d99-7962-4254-87be-4388b6fe7a05",
+  "matchName": "Australia vs New Zealand, 2nd Test, New Zealand tour of Australia, 2026-27",
+  "venue": "Adelaide Oval, Adelaide",
+  "statusText": "Day 5: Lunch Break - Australia need 249 runs",
+  "matchEnded": false,
+  "dailyHitsUsed": 39,
+  "dailyHitCap": 1500,
+  "batTeam": "AUSTRALIA",
+  "bowlTeam": "NEW ZEALAND",
+  "runs": 102,
+  "wickets": 2,
+  "overs": "30",
+  "target": 351,
+  "innings": [
+    {
+      "inning": "new zealand Inning 1",
+      "r": 384,
+      "w": 10,
+      "o": "131.3"
+    },
+    {
+      "inning": "Australia,New Zealand Inning 1",
+      "r": 363,
+      "w": 10,
+      "o": "116.5"
+    },
+    {
+      "inning": "new zealand Inning 2",
+      "r": 329,
+      "w": 8,
+      "o": "90.5"
+    },
+    {
+      "inning": "Australia,New Zealand Inning 2",
+      "r": 102,
+      "w": 2,
+      "o": "30"
+    }
+  ],
+  "scorecard": [
+    {
+      "inning": "new zealand Inning 1",
+      "batting": [
+        {
+          "name": "Tom Latham",
+          "dismissal": "lbw b Mitchell Starc",
+          "r": 82,
+          "b": 183,
+          "fours": 11,
+          "sixes": 0,
+          "sr": 44.81,
+          "notOut": false
+        },
+        {
+          "name": "Devon Conway",
+          "dismissal": "c Alex Carey b Scott Boland",
+          "r": 61,
+          "b": 128,
+          "fours": 6,
+          "sixes": 0,
+          "sr": 47.66,
+          "notOut": false
+        },
+        {
+          "name": "Henry Nicholls",
+          "dismissal": "c Alex Carey b Mitchell Starc",
+          "r": 12,
+          "b": 25,
+          "fours": 2,
+          "sixes": 0,
+          "sr": 48.0,
+          "notOut": false
+        },
+        {
+          "name": "Rachin Ravindra",
+          "dismissal": "c Jack Clayton b Mitchell Swepson",
+          "r": 49,
+          "b": 63,
+          "fours": 5,
+          "sixes": 1,
+          "sr": 77.78,
+          "notOut": false
+        },
+        {
+          "name": "Daryl Mitchell",
+          "dismissal": "c Steven Smith b Mitchell Starc",
+          "r": 24,
+          "b": 95,
+          "fours": 2,
+          "sixes": 0,
+          "sr": 25.26,
+          "notOut": false
+        },
+        {
+          "name": "Tom Blundell",
+          "dismissal": "b Michael Neser",
+          "r": 6,
+          "b": 45,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 13.33,
+          "notOut": false
+        },
+        {
+          "name": "Glenn Phillips",
+          "dismissal": "c Alex Carey b Scott Boland",
+          "r": 28,
+          "b": 46,
+          "fours": 5,
+          "sixes": 0,
+          "sr": 60.87,
+          "notOut": false
+        },
+        {
+          "name": "Nathan Smith",
+          "dismissal": "c Scott Boland b Cameron Green",
+          "r": 47,
+          "b": 90,
+          "fours": 5,
+          "sixes": 0,
+          "sr": 52.22,
+          "notOut": false
+        },
+        {
+          "name": "Jacob Duffy",
+          "dismissal": "c Michael Neser b Mitchell Swepson",
+          "r": 63,
+          "b": 102,
+          "fours": 9,
+          "sixes": 1,
+          "sr": 61.76,
+          "notOut": false
+        },
+        {
+          "name": "Matthew Fisher",
+          "dismissal": "lbw b Mitchell Swepson",
+          "r": 0,
+          "b": 7,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 0.0,
+          "notOut": false
+        },
+        {
+          "name": "Michael Rae",
+          "dismissal": "batting",
+          "r": 0,
+          "b": 6,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 0.0,
+          "notOut": true
+        }
+      ],
+      "bowling": [
+        {
+          "name": "Mitchell Starc",
+          "o": "28",
+          "m": 7,
+          "r": 73,
+          "w": 3,
+          "eco": 2.6
+        },
+        {
+          "name": "Scott Boland",
+          "o": "24",
+          "m": 8,
+          "r": 47,
+          "w": 2,
+          "eco": 2.0
+        },
+        {
+          "name": "Michael Neser",
+          "o": "23",
+          "m": 6,
+          "r": 63,
+          "w": 1,
+          "eco": 2.7
+        },
+        {
+          "name": "Mitchell Swepson",
+          "o": "28.3",
+          "m": 6,
+          "r": 93,
+          "w": 3,
+          "eco": 3.3
+        },
+        {
+          "name": "Cameron Green",
+          "o": "16",
+          "m": 1,
+          "r": 56,
+          "w": 1,
+          "eco": 3.5
+        },
+        {
+          "name": "Matt Renshaw",
+          "o": "11",
+          "m": 1,
+          "r": 40,
+          "w": 0,
+          "eco": 3.6
+        },
+        {
+          "name": "Travis Head",
+          "o": "1",
+          "m": 0,
+          "r": 4,
+          "w": 0,
+          "eco": 4.0
+        }
+      ],
+      "extras": {
+        "total": 0,
+        "text": ""
+      },
+      "lastWicket": "Matthew Fisher 0 (7)"
+    },
+    {
+      "inning": "Australia,New Zealand Inning 1",
+      "batting": [
+        {
+          "name": "Matt Renshaw",
+          "dismissal": "c Daryl Mitchell b Nathan Smith",
+          "r": 3,
+          "b": 27,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 11.11,
+          "notOut": false
+        },
+        {
+          "name": "Travis Head",
+          "dismissal": "b Nathan Smith",
+          "r": 151,
+          "b": 227,
+          "fours": 16,
+          "sixes": 2,
+          "sr": 66.52,
+          "notOut": false
+        },
+        {
+          "name": "Jack Clayton",
+          "dismissal": "c Tom Latham b Nathan Smith",
+          "r": 11,
+          "b": 48,
+          "fours": 1,
+          "sixes": 0,
+          "sr": 22.92,
+          "notOut": false
+        },
+        {
+          "name": "Steven Smith",
+          "dismissal": "c Tom Blundell b Matthew Fisher",
+          "r": 42,
+          "b": 97,
+          "fours": 4,
+          "sixes": 0,
+          "sr": 43.3,
+          "notOut": false
+        },
+        {
+          "name": "Cameron Green",
+          "dismissal": "c Daryl Mitchell b Nathan Smith",
+          "r": 24,
+          "b": 49,
+          "fours": 4,
+          "sixes": 0,
+          "sr": 48.98,
+          "notOut": false
+        },
+        {
+          "name": "Josh Inglis",
+          "dismissal": "c Nathan Smith b Michael Rae",
+          "r": 99,
+          "b": 170,
+          "fours": 13,
+          "sixes": 2,
+          "sr": 58.24,
+          "notOut": false
+        },
+        {
+          "name": "Alex Carey",
+          "dismissal": "c Tom Blundell b Nathan Smith",
+          "r": 0,
+          "b": 10,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 0.0,
+          "notOut": false
+        },
+        {
+          "name": "Michael Neser",
+          "dismissal": "c Daryl Mitchell b Michael Rae",
+          "r": 5,
+          "b": 16,
+          "fours": 1,
+          "sixes": 0,
+          "sr": 31.25,
+          "notOut": false
+        },
+        {
+          "name": "Mitchell Starc",
+          "dismissal": "c Daryl Mitchell b Michael Rae",
+          "r": 7,
+          "b": 12,
+          "fours": 1,
+          "sixes": 0,
+          "sr": 58.33,
+          "notOut": false
+        },
+        {
+          "name": "Scott Boland",
+          "dismissal": "not out",
+          "r": 8,
+          "b": 43,
+          "fours": 2,
+          "sixes": 0,
+          "sr": 18.6,
+          "notOut": true
+        },
+        {
+          "name": "Mitchell Swepson",
+          "dismissal": "c Tom Blundell b Michael Rae",
+          "r": 0,
+          "b": 4,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 0.0,
+          "notOut": false
+        }
+      ],
+      "bowling": [
+        {
+          "name": "Jacob Duffy",
+          "o": "18",
+          "m": 1,
+          "r": 89,
+          "w": 0,
+          "eco": 4.9
+        },
+        {
+          "name": "Nathan Smith",
+          "o": "23",
+          "m": 8,
+          "r": 45,
+          "w": 5,
+          "eco": 2.0
+        },
+        {
+          "name": "Matthew Fisher",
+          "o": "21",
+          "m": 3,
+          "r": 97,
+          "w": 1,
+          "eco": 4.6
+        },
+        {
+          "name": "Michael Rae",
+          "o": "26.5",
+          "m": 8,
+          "r": 64,
+          "w": 4,
+          "eco": 2.4
+        },
+        {
+          "name": "Glenn Phillips",
+          "o": "18",
+          "m": 2,
+          "r": 43,
+          "w": 0,
+          "eco": 2.4
+        },
+        {
+          "name": "Rachin Ravindra",
+          "o": "10",
+          "m": 0,
+          "r": 17,
+          "w": 0,
+          "eco": 1.7
+        }
+      ],
+      "extras": {
+        "total": 0,
+        "text": ""
+      },
+      "lastWicket": "Mitchell Swepson 0 (4)"
+    },
+    {
+      "inning": "new zealand Inning 2",
+      "batting": [
+        {
+          "name": "Tom Latham",
+          "dismissal": "c Alex Carey b Michael Neser",
+          "r": 16,
+          "b": 27,
+          "fours": 1,
+          "sixes": 0,
+          "sr": 59.26,
+          "notOut": false
+        },
+        {
+          "name": "Devon Conway",
+          "dismissal": "c Matt Renshaw b Cameron Green",
+          "r": 86,
+          "b": 174,
+          "fours": 12,
+          "sixes": 0,
+          "sr": 49.43,
+          "notOut": false
+        },
+        {
+          "name": "Henry Nicholls",
+          "dismissal": "c Alex Carey b Scott Boland",
+          "r": 23,
+          "b": 31,
+          "fours": 4,
+          "sixes": 0,
+          "sr": 74.19,
+          "notOut": false
+        },
+        {
+          "name": "Rachin Ravindra",
+          "dismissal": "c (sub)Jake Weatherald b Scott Boland",
+          "r": 29,
+          "b": 45,
+          "fours": 3,
+          "sixes": 0,
+          "sr": 64.44,
+          "notOut": false
+        },
+        {
+          "name": "Daryl Mitchell",
+          "dismissal": "run out ((sub)Jake Weatherald)",
+          "r": 21,
+          "b": 51,
+          "fours": 1,
+          "sixes": 1,
+          "sr": 41.18,
+          "notOut": false
+        },
+        {
+          "name": "Tom Blundell",
+          "dismissal": "c Cameron Green b Scott Boland",
+          "r": 11,
+          "b": 38,
+          "fours": 1,
+          "sixes": 0,
+          "sr": 28.95,
+          "notOut": false
+        },
+        {
+          "name": "Glenn Phillips",
+          "dismissal": "c Scott Boland b Michael Neser",
+          "r": 65,
+          "b": 99,
+          "fours": 7,
+          "sixes": 0,
+          "sr": 65.66,
+          "notOut": false
+        },
+        {
+          "name": "Nathan Smith",
+          "dismissal": "lbw b Michael Neser",
+          "r": 38,
+          "b": 57,
+          "fours": 2,
+          "sixes": 0,
+          "sr": 66.67,
+          "notOut": false
+        },
+        {
+          "name": "Jacob Duffy",
+          "dismissal": "not out",
+          "r": 28,
+          "b": 22,
+          "fours": 4,
+          "sixes": 0,
+          "sr": 127.27,
+          "notOut": true
+        },
+        {
+          "name": "Matthew Fisher",
+          "dismissal": "not out",
+          "r": 2,
+          "b": 3,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 66.67,
+          "notOut": true
+        }
+      ],
+      "bowling": [
+        {
+          "name": "Mitchell Starc",
+          "o": "10",
+          "m": 1,
+          "r": 40,
+          "w": 0,
+          "eco": 4.0
+        },
+        {
+          "name": "Scott Boland",
+          "o": "20",
+          "m": 5,
+          "r": 54,
+          "w": 3,
+          "eco": 2.7
+        },
+        {
+          "name": "Matt Renshaw",
+          "o": "10",
+          "m": 1,
+          "r": 27,
+          "w": 0,
+          "eco": 2.7
+        },
+        {
+          "name": "Michael Neser",
+          "o": "18",
+          "m": 1,
+          "r": 60,
+          "w": 3,
+          "eco": 3.3
+        },
+        {
+          "name": "Mitchell Swepson",
+          "o": "24.5",
+          "m": 1,
+          "r": 93,
+          "w": 0,
+          "eco": 3.7
+        },
+        {
+          "name": "Cameron Green",
+          "o": "8",
+          "m": 0,
+          "r": 49,
+          "w": 1,
+          "eco": 6.1
+        }
+      ],
+      "extras": {
+        "total": 0,
+        "text": ""
+      },
+      "lastWicket": "Nathan Smith 38 (57)"
+    },
+    {
+      "inning": "Australia,New Zealand Inning 2",
+      "batting": [
+        {
+          "name": "Travis Head",
+          "dismissal": "b Matthew Fisher",
+          "r": 55,
+          "b": 68,
+          "fours": 8,
+          "sixes": 1,
+          "sr": 80.88,
+          "notOut": false
+        },
+        {
+          "name": "Matt Renshaw",
+          "dismissal": "batting",
+          "r": 37,
+          "b": 84,
+          "fours": 5,
+          "sixes": 0,
+          "sr": 44.05,
+          "notOut": true
+        },
+        {
+          "name": "Jack Clayton",
+          "dismissal": "lbw b Matthew Fisher",
+          "r": 3,
+          "b": 12,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 25.0,
+          "notOut": false
+        },
+        {
+          "name": "Steven Smith",
+          "dismissal": "batting",
+          "r": 1,
+          "b": 18,
+          "fours": 0,
+          "sixes": 0,
+          "sr": 5.56,
+          "notOut": true
+        }
+      ],
+      "bowling": [
+        {
+          "name": "Nathan Smith",
+          "o": "8",
+          "m": 1,
+          "r": 24,
+          "w": 0,
+          "eco": 3.0
+        },
+        {
+          "name": "Michael Rae",
+          "o": "6",
+          "m": 0,
+          "r": 26,
+          "w": 0,
+          "eco": 4.3
+        },
+        {
+          "name": "Jacob Duffy",
+          "o": "5",
+          "m": 2,
+          "r": 15,
+          "w": 0,
+          "eco": 3.0
+        },
+        {
+          "name": "Rachin Ravindra",
+          "o": "6",
+          "m": 1,
+          "r": 18,
+          "w": 0,
+          "eco": 3.0
+        },
+        {
+          "name": "Matthew Fisher",
+          "o": "5",
+          "m": 0,
+          "r": 16,
+          "w": 2,
+          "eco": 3.2
+        }
+      ],
+      "extras": {
+        "total": 0,
+        "text": ""
+      },
+      "lastWicket": "Jack Clayton 3 (12)"
+    }
+  ],
+  "balls": [],
+  "snapshots": [
+    {
+      "overs": "29.3",
+      "runs": 101,
+      "wickets": 2
+    },
+    {
+      "overs": "30",
+      "runs": 102,
+      "wickets": 2
+    }
+  ]
+}
