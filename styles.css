@@ -614,6 +614,11 @@ body {
   border-bottom: 1px solid rgba(244, 238, 216, 0.14);
 }
 
+.this-over-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .over-label {
   font-size: 0.85rem;
   font-weight: 700;
@@ -781,37 +786,78 @@ body {
   background: rgba(201, 167, 75, 0.14);
 }
 
-/* Worm Graph */
+/* Broadcast-Grade Worm & Win/Draw/Loss Charts */
 .worm-section {
   margin-top: 14px;
   background: var(--board-panel);
   border: 2px solid var(--cream-trim);
-  border-radius: 3px;
-  padding: 12px 14px;
+  border-radius: 4px;
+  padding: 14px 16px 16px;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.72);
 }
 
-.worm-header {
+.chart-card + .chart-card {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(201, 167, 75, 0.34);
+}
+
+.chart-subhead {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 6px;
+}
+
+.chart-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
 }
 
 .worm-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.09em;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
   color: var(--gold-accent);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
 }
 
-.worm-sub {
-  margin: 2px 0 0;
+.chart-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--cream-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--cream);
+  background: rgba(240, 231, 207, 0.1);
+  border: 1px solid rgba(240, 231, 207, 0.28);
+}
+
+.chart-badge.ahead {
+  color: #9be0b0;
+  background: rgba(62, 163, 100, 0.22);
+  border-color: rgba(114, 196, 140, 0.55);
+}
+
+.chart-badge.behind {
+  color: #f3d27c;
+  background: rgba(201, 167, 75, 0.2);
+  border-color: rgba(232, 195, 90, 0.5);
+}
+
+.chart-badge.badge-model {
+  color: #cbe7d4;
+  background: rgba(45, 90, 70, 0.45);
+  border-color: rgba(114, 196, 140, 0.42);
 }
 
 .worm-legend {
@@ -826,52 +872,98 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .swatch {
   display: inline-block;
-  width: 12px;
+  width: 14px;
   height: 3px;
   border-radius: 2px;
 }
-.swatch-chase { background: var(--cream); height: 3px; }
-.swatch-target { background: var(--gold-accent); border-top: 2px dashed var(--gold-accent); height: 0; }
-.swatch-wicket { background: var(--wicket-red); width: 8px; height: 8px; border-radius: 50%; }
-.swatch-win { background: var(--chalk-green); height: 3px; }
+.swatch-chase { background: #f6f0dc; height: 3px; }
+.swatch-prior { background: transparent; border-top: 2px dotted rgba(244, 238, 216, 0.55); height: 0; }
+.swatch-target { background: transparent; border-top: 2px dashed var(--gold-accent); height: 0; }
+.swatch-proj { background: transparent; border-top: 2px dotted #72c48c; height: 0; }
+.swatch-wicket { background: var(--wicket-red); width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--cream); }
+.swatch-win-band { background: #3ea364; width: 11px; height: 9px; border-radius: 2px; }
+.swatch-draw-band { background: #c9a74b; width: 11px; height: 9px; border-radius: 2px; }
+.swatch-loss-band { background: #c84539; width: 11px; height: 9px; border-radius: 2px; }
 
 .chart-frame {
   position: relative;
   width: 100%;
-  background: #060f09;
-  border: 1px solid rgba(244, 238, 216, 0.16);
-  border-radius: 3px;
-  padding: 4px;
-}
-
-.chart-frame-small {
-  margin-top: 8px;
+  margin-top: 6px;
+  background: linear-gradient(180deg, #09160f 0%, #050d08 100%);
+  border: 1px solid rgba(201, 167, 75, 0.28);
+  border-radius: 5px;
+  padding: 6px;
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
 }
 
 .chart-frame svg {
   display: block;
   width: 100%;
   height: auto;
+  user-select: none;
+}
+
+@keyframes livePulse {
+  0% { r: 6px; opacity: 0.75; }
+  70% { r: 13px; opacity: 0; }
+  100% { r: 13px; opacity: 0; }
+}
+
+.live-dot-halo {
+  animation: livePulse 2s ease-out infinite;
 }
 
 .chart-tooltip {
   position: absolute;
   pointer-events: none;
-  background: rgba(11, 23, 16, 0.96);
+  background: rgba(7, 17, 11, 0.96);
   border: 1px solid var(--brass);
-  border-radius: 4px;
-  padding: 6px 9px;
+  border-radius: 5px;
+  padding: 8px 11px;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
+  line-height: 1.45;
   color: var(--cream);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
   white-space: nowrap;
-  z-index: 5;
+  z-index: 6;
+  font-variant-numeric: tabular-nums;
 }
+
+.tip-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-weight: 700;
+  color: var(--gold-accent);
+  border-bottom: 1px solid rgba(240, 231, 207, 0.16);
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.tip-pills {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tip-pill {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+.tip-pill.w { background: rgba(62, 163, 100, 0.25); color: #9be0b0; border: 1px solid rgba(114, 196, 140, 0.45); }
+.tip-pill.d { background: rgba(201, 167, 75, 0.22); color: #f3d27c; border: 1px solid rgba(232, 195, 90, 0.45); }
+.tip-pill.l { background: rgba(200, 69, 57, 0.25); color: #f5aba4; border: 1px solid rgba(238, 116, 104, 0.45); }
 
 /* =========================================================
    Full 4-Storey Adelaide Oval Heritage Scoreboard Page

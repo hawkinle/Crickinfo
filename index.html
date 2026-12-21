@@ -110,7 +110,6 @@
                 <button type="button" class="seg-btn" data-ground="SCG">SCG</button>
                 <button type="button" class="seg-btn active" data-ground="ADELAIDE">ADELAIDE</button>
               </div>
-              <button type="button" class="brass-btn" id="openSetupBtn">MATCH SETUP</button>
             </div>
           </div>
 
@@ -193,68 +192,60 @@
             <div class="match-status-banner" id="matchStatusBanner">CHASE IN PROGRESS</div>
           </section>
 
-          <!-- This Over & Ball-by-Ball Scorer -->
+          <!-- This Over (Read-Only Live Display) -->
           <section class="scorer-section">
             <div class="this-over-row">
               <span class="over-label">THIS OVER</span>
               <div class="over-balls" id="thisOverBalls">
-                <span class="ball-empty">Waiting for first ball...</span>
+                <span class="ball-empty">Waiting for live feed...</span>
               </div>
               <span class="over-runs-sum" id="thisOverSum">0 RUNS</span>
             </div>
-
-            <div class="ball-pad" aria-label="Ball by ball input">
-              <button type="button" class="ball-btn dot" data-ball="0"><span>0</span><small>DOT</small></button>
-              <button type="button" class="ball-btn" data-ball="1"><span>1</span><small>RUN</small></button>
-              <button type="button" class="ball-btn" data-ball="2"><span>2</span><small>RUNS</small></button>
-              <button type="button" class="ball-btn" data-ball="3"><span>3</span><small>RUNS</small></button>
-              <button type="button" class="ball-btn boundary" data-ball="4"><span>4</span><small>FOUR</small></button>
-              <button type="button" class="ball-btn six" data-ball="6"><span>6</span><small>SIX</small></button>
-              <button type="button" class="ball-btn wicket" data-ball="W"><span>W</span><small>WICKET</small></button>
-              <button type="button" class="ball-btn extra" data-ball="WD"><span>WD</span><small>WIDE +1</small></button>
-              <button type="button" class="ball-btn extra" data-ball="NB"><span>NB</span><small>NO BALL +1</small></button>
-            </div>
-
-            <div class="action-row">
-              <button type="button" class="ctrl-btn" id="undoBtn">UNDO BALL</button>
-              <button type="button" class="ctrl-btn" id="resetBtn">RESET INNINGS</button>
-              <div class="preset-group">
-                <span class="preset-lbl">CLASSIC SCENARIOS:</span>
-                <button type="button" class="preset-btn" data-preset="fresh">Day 5 Fresh (285 / 90 ov)</button>
-                <button type="button" class="preset-btn" data-preset="headingley">Headingley '19 (73 / 1 wkt)</button>
-                <button type="button" class="preset-btn" data-preset="gabba">Gabba '21 (328 / 97 ov)</button>
-                <button type="button" class="preset-btn" data-preset="tight">Tight Finish (42 / 9 ov / 3 wkts)</button>
-              </div>
-            </div>
           </section>
 
-          <!-- Worm Graph & Win % Trend -->
-          <section class="worm-section">
-            <div class="worm-header">
-              <div>
-                <h2 class="worm-title">THE WORM &amp; WIN % TRACKER</h2>
-                <p class="worm-sub">Cumulative runs vs required chase line &bull; red dots mark wickets</p>
+          <!-- Worm Graph & Stacked Win/Draw/Loss Probability Tracker -->
+          <section class="worm-section" aria-label="Match Charts">
+            <div class="chart-card">
+              <div class="chart-subhead">
+                <div class="chart-title-wrap">
+                  <h2 class="worm-title">THE WORM &mdash; RUN PROGRESSION</h2>
+                  <span class="chart-badge" id="wormParBadge">ON PACE</span>
+                </div>
+                <div class="worm-legend">
+                  <span class="leg-item"><i class="swatch swatch-chase"></i> Chasing</span>
+                  <span class="leg-item"><i class="swatch swatch-prior"></i> Prior Pace</span>
+                  <span class="leg-item"><i class="swatch swatch-target"></i> Required Par</span>
+                  <span class="leg-item"><i class="swatch swatch-proj"></i> Projected</span>
+                  <span class="leg-item"><i class="swatch swatch-wicket"></i> Wicket</span>
+                </div>
               </div>
-              <div class="worm-legend">
-                <span class="leg-item"><i class="swatch swatch-chase"></i> Chasing Team</span>
-                <span class="leg-item"><i class="swatch swatch-target"></i> Required Par Line</span>
-                <span class="leg-item"><i class="swatch swatch-wicket"></i> Wicket</span>
-                <span class="leg-item"><i class="swatch swatch-win"></i> Win %</span>
+              <div class="chart-frame">
+                <svg id="wormSvg" viewBox="0 0 860 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Test match worm graph"></svg>
+                <div class="chart-tooltip" id="chartTooltip" hidden></div>
               </div>
             </div>
 
-            <div class="chart-frame">
-              <svg id="wormSvg" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Test match worm graph"></svg>
-              <div class="chart-tooltip" id="chartTooltip" hidden></div>
-            </div>
-
-            <div class="chart-frame chart-frame-small">
-              <svg id="winChartSvg" viewBox="0 0 820 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ball by ball win percentage graph"></svg>
+            <div class="chart-card">
+              <div class="chart-subhead">
+                <div class="chart-title-wrap">
+                  <h2 class="worm-title">WIN / DRAW / LOSS PROBABILITY</h2>
+                  <span class="chart-badge badge-model" id="winModelBadge">MODEL</span>
+                </div>
+                <div class="worm-legend">
+                  <span class="leg-item"><i class="swatch swatch-win-band"></i> Bat Win</span>
+                  <span class="leg-item"><i class="swatch swatch-draw-band"></i> Draw</span>
+                  <span class="leg-item"><i class="swatch swatch-loss-band"></i> Bowl Win</span>
+                </div>
+              </div>
+              <div class="chart-frame">
+                <svg id="winChartSvg" viewBox="0 0 860 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ball by ball win draw loss probability graph"></svg>
+                <div class="chart-tooltip" id="winChartTooltip" hidden></div>
+              </div>
             </div>
           </section>
 
           <footer class="board-footer">
-            <span>Shortcuts: <kbd>0</kbd>-<kbd>4</kbd>, <kbd>6</kbd>, <kbd>W</kbd> wicket, <kbd>Z</kbd> undo</span>
+            <span id="liveUpdatedAt">Live feed: syncing...</span>
             <span>Model: 2-batter Semi-Markov Monte Carlo (5,000 runs/ball &bull; settling hazard, new ball &amp; draw-block)</span>
           </footer>
         </header>
@@ -266,57 +257,6 @@
   <div class="oval-foreground" aria-hidden="true">
     <div class="picket-fence"></div>
   </div>
-
-  <!-- Match Setup Modal -->
-  <dialog id="setupDialog" class="setup-dialog">
-    <form method="dialog" id="setupForm" class="setup-form">
-      <div class="dialog-head">
-        <h3>MATCH &amp; INNINGS SETUP</h3>
-        <button type="button" class="close-x" id="closeSetupBtn" aria-label="Close">&times;</button>
-      </div>
-      <div class="form-grid">
-        <label>
-          <span>Ground</span>
-          <select id="inGround">
-            <option value="ADELAIDE">Adelaide Oval</option>
-            <option value="SCG">Sydney Cricket Ground (SCG)</option>
-          </select>
-        </label>
-        <label>
-          <span>Batting Team</span>
-          <input type="text" id="inBatTeam" value="AUSTRALIA" maxlength="18" />
-        </label>
-        <label>
-          <span>Bowling Team</span>
-          <input type="text" id="inBowlTeam" value="ENGLAND" maxlength="18" />
-        </label>
-        <label>
-          <span>Target Runs</span>
-          <input type="number" id="inTarget" value="285" min="1" max="999" />
-        </label>
-        <label>
-          <span>Total Overs in Chase</span>
-          <input type="number" id="inMaxOvers" value="90" min="1" max="200" />
-        </label>
-        <label>
-          <span>Current Score (Runs)</span>
-          <input type="number" id="inStartRuns" value="0" min="0" max="998" />
-        </label>
-        <label>
-          <span>Current Wickets Lost</span>
-          <input type="number" id="inStartWickets" value="0" min="0" max="9" />
-        </label>
-        <label>
-          <span>Overs Already Bowled (e.g. 42.3)</span>
-          <input type="text" id="inStartOvers" value="0.0" pattern="^\d+(\.[0-5])?$" />
-        </label>
-      </div>
-      <div class="dialog-actions">
-        <button type="button" class="ctrl-btn" id="cancelSetupBtn">CANCEL</button>
-        <button type="submit" class="brass-btn">APPLY STATE</button>
-      </div>
-    </form>
-  </dialog>
 
   <script src="model.js"></script>
   <script src="app.js"></script>

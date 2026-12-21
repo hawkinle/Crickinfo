@@ -9,8 +9,6 @@
     computeTestProbabilities,
   } = window.CricketModel;
 
-  let userSetMaxOvers = false;
-
   function computePartnership(timeline, notOutBatters) {
     const cur = timeline[timeline.length - 1];
     let lastWktPt = null;
@@ -193,10 +191,12 @@
     creaseStrip: document.getElementById('creaseStrip'),
     creaseBatters: document.getElementById('creaseBatters'),
     wormSvg: document.getElementById('wormSvg'),
+    wormParBadge: document.getElementById('wormParBadge'),
     winChartSvg: document.getElementById('winChartSvg'),
+    winModelBadge: document.getElementById('winModelBadge'),
     chartTooltip: document.getElementById('chartTooltip'),
-    setupDialog: document.getElementById('setupDialog'),
-    setupForm: document.getElementById('setupForm'),
+    winChartTooltip: document.getElementById('winChartTooltip'),
+    liveUpdatedAt: document.getElementById('liveUpdatedAt'),
   };
 
   function render() {
@@ -330,23 +330,151 @@
     return node;
   }
 
+  // Synchronized hover state shared across both broadcast charts
+  const chartRefs = { worm: null, win: null };
+
+  function updateCrosshairs(pt) {
+    if (chartRefs.worm && chartRefs.worm.show) chartRefs.worm.show(pt);
+    if (chartRefs.win && chartRefs.win.show) chartRefs.win.show(pt);
+  }
+
+  function clearCrosshairs() {
+    if (chartRefs.worm && chartRefs.worm.hide) chartRefs.worm.hide();
+    if (chartRefs.win && chartRefs.win.hide) chartRefs.win.hide();
+    el.chartTooltip.hidden = true;
+    el.winChartTooltip.hidden = true;
+  }
+
+  function formatTooltipHtml(pt) {
+    const rrrStr = Number.isFinite(pt.rrr) ? pt.rrr.toFixed(2) : '—';
+    return `
+      <div class="tip-head">
+        <span>${pt.oversLabel} OV (${pt.label})</span>
+        <span>${pt.runs}/${pt.wickets}</span>
+      </div>
+      <div>Need ${pt.runsNeeded} &bull; CRR ${pt.crr.toFixed(2)} &bull; RRR ${rrrStr}</div>
+      <div class="tip-pills">
+        <span class="tip-pill w">WIN ${pt.win.toFixed(1)}%</span>
+        <span class="tip-pill d">DRW ${pt.draw.toFixed(1)}%</span>
+        <span class="tip-pill l">LOS ${pt.loss.toFixed(1)}%</span>
+      </div>
+    `;
+  }
+
+  function placeTooltip(tipEl, frameEl, svgX, svgY, viewW, viewH, preferRight) {
+    const rect = frameEl.getBoundingClientRect();
+    const px = (svgX / viewW) * rect.width;
+    const py = (svgY / viewH) * rect.height;
+    const tipW = 215;
+    const tipH = 74;
+    const left = preferRight
+      ? Math.min(rect.width - tipW - 8, px + 14)
+      : Math.max(8, px - tipW - 14);
+    const top = Math.max(6, Math.min(rect.height - tipH - 6, py - tipH / 2));
+    tipEl.style.left = `${left}px`;
+    tipEl.style.top = `${top}px`;
+    tipEl.hidden = false;
+  }
+
+  function bindPlotHover(svg, plotRect, timeline, maxOvers, W, H, xScale, activeTipEl, getAnchorY) {
+    const overlay = svgEl('rect', {
+      x: plotRect.left,
+      y: plotRect.top,
+      width: plotRect.width,
+      height: plotRect.height,
+      fill: 'transparent',
+      style: 'cursor: crosshair;',
+    });
+
+    function handleMove(clientX) {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((clientX - rect.left) / rect.width) * W;
+      const clampedX = Math.max(plotRect.left, Math.min(plotRect.left + plotRect.width, svgX));
+      const hoverOv = ((clampedX - plotRect.left) / plotRect.width) * maxOvers;
+
+      let best = timeline[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < timeline.length; i++) {
+        const d = Math.abs(timeline[i].oversFloat - hoverOv);
+        if (d <= bestDist) {
+          bestDist = d;
+          best = timeline[i];
+        }
+      }
+
+      updateCrosshairs(best);
+      const bx = xScale(best.oversFloat);
+      const by = getAnchorY(best);
+      const preferRight = bx < W * 0.62;
+      activeTipEl.innerHTML = formatTooltipHtml(best);
+      placeTooltip(activeTipEl, svg.parentElement, bx, by, W, H, preferRight);
+    }
+
+    overlay.addEventListener('mousemove', (e) => handleMove(e.clientX));
+    overlay.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+      },
+      { passive: true }
+    );
+    overlay.addEventListener('mouseleave', clearCrosshairs);
+    overlay.addEventListener('touchend', clearCrosshairs);
+    svg.appendChild(overlay);
+  }
+
   function renderWormChart(timeline) {
     const svg = el.wormSvg;
     svg.innerHTML = '';
-    const W = 820;
-    const H = 310;
-    const pad = { top: 20, right: 24, bottom: 36, left: 50 };
+    const W = 860;
+    const H = 340;
+    const pad = { top: 28, right: 28, bottom: 42, left: 56 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
-    const maxOvers = Math.max(state.maxOvers, timeline[timeline.length - 1].oversFloat, 1);
-    const maxRuns = Math.max(state.target, timeline[timeline.length - 1].runs, 20);
-    const yMax = Math.ceil(maxRuns / 25) * 25;
+    const first = timeline[0];
+    const last = timeline[timeline.length - 1];
+    const maxOvers = Math.max(state.maxOvers, last.oversFloat, 1);
+    const maxRuns = Math.max(state.target, last.runs, 20);
+    const yMax = Math.ceil((maxRuns * 1.06) / 25) * 25;
 
     const xScale = (ov) => pad.left + (ov / maxOvers) * plotW;
     const yScale = (r) => pad.top + plotH - (r / yMax) * plotH;
 
-    // Grid lines
+    // Update Par Delta Badge
+    const parAtNow = (last.oversFloat / Math.max(state.maxOvers, 1)) * state.target;
+    const delta = Math.round(last.runs - parAtNow);
+    el.wormParBadge.className = 'chart-badge';
+    if (last.runs >= state.target) {
+      el.wormParBadge.textContent = 'TARGET REACHED';
+      el.wormParBadge.classList.add('ahead');
+    } else if (last.oversFloat === 0) {
+      el.wormParBadge.textContent = `PAR ${(state.target / Math.max(state.maxOvers, 1)).toFixed(2)} RPO`;
+    } else if (delta > 0) {
+      el.wormParBadge.textContent = `AHEAD OF PAR +${delta}`;
+      el.wormParBadge.classList.add('ahead');
+    } else if (delta < 0) {
+      el.wormParBadge.textContent = `BEHIND PAR ${delta}`;
+      el.wormParBadge.classList.add('behind');
+    } else {
+      el.wormParBadge.textContent = 'ON PAR';
+    }
+
+    // SVG <defs>: area gradient & subtle glow filter
+    const defs = svgEl('defs');
+    const areaGrad = svgEl('linearGradient', { id: 'wormAreaGrad', x1: 0, y1: 0, x2: 0, y2: 1 });
+    areaGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#f4eed8', 'stop-opacity': 0.25 }));
+    areaGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#f4eed8', 'stop-opacity': 0.01 }));
+    defs.appendChild(areaGrad);
+
+    const priorGrad = svgEl('linearGradient', { id: 'wormPriorGrad', x1: 0, y1: 0, x2: 0, y2: 1 });
+    priorGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#f4eed8', 'stop-opacity': 0.1 }));
+    priorGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#f4eed8', 'stop-opacity': 0.01 }));
+    defs.appendChild(priorGrad);
+    svg.appendChild(defs);
+
+    // Horizontal grid lines & Y labels
     const ySteps = 5;
     for (let i = 0; i <= ySteps; i++) {
       const val = Math.round((yMax / ySteps) * i);
@@ -357,12 +485,12 @@
           y1: y,
           x2: W - pad.right,
           y2: y,
-          stroke: 'rgba(244,238,216,0.12)',
-          'stroke-width': 1,
+          stroke: i === 0 ? 'rgba(240,231,207,0.34)' : 'rgba(244,238,216,0.1)',
+          'stroke-width': i === 0 ? 1.2 : 1,
         })
       );
       const txt = svgEl('text', {
-        x: pad.left - 8,
+        x: pad.left - 10,
         y: y + 4,
         fill: '#c2bba2',
         'font-size': 11,
@@ -373,6 +501,7 @@
       svg.appendChild(txt);
     }
 
+    // Vertical grid lines & X labels
     const xTickStep = maxOvers <= 20 ? 2 : maxOvers <= 50 ? 5 : 10;
     for (let ov = 0; ov <= maxOvers; ov += xTickStep) {
       const x = xScale(ov);
@@ -382,13 +511,13 @@
           y1: pad.top,
           x2: x,
           y2: pad.top + plotH,
-          stroke: 'rgba(244,238,216,0.08)',
-          'stroke-width': 1,
+          stroke: ov === 0 ? 'rgba(240,231,207,0.34)' : 'rgba(244,238,216,0.07)',
+          'stroke-width': ov === 0 ? 1.2 : 1,
         })
       );
       const txt = svgEl('text', {
         x,
-        y: H - 12,
+        y: H - 20,
         fill: '#c2bba2',
         'font-size': 11,
         'font-family': 'Courier Prime, monospace',
@@ -398,7 +527,76 @@
       svg.appendChild(txt);
     }
 
-    // Target horizontal line
+    // Axis titles
+    const yTitle = svgEl('text', {
+      x: 16,
+      y: pad.top + plotH / 2,
+      fill: '#9f9880',
+      'font-size': 10,
+      'font-family': 'Barlow Condensed, sans-serif',
+      'font-weight': 700,
+      'letter-spacing': 2,
+      'text-anchor': 'middle',
+      transform: `rotate(-90 16 ${pad.top + plotH / 2})`,
+    });
+    yTitle.textContent = 'RUNS';
+    svg.appendChild(yTitle);
+
+    const xTitle = svgEl('text', {
+      x: pad.left + plotW / 2,
+      y: H - 4,
+      fill: '#9f9880',
+      'font-size': 10,
+      'font-family': 'Barlow Condensed, sans-serif',
+      'font-weight': 700,
+      'letter-spacing': 2,
+      'text-anchor': 'middle',
+    });
+    xTitle.textContent = 'OVERS';
+    svg.appendChild(xTitle);
+
+    // 80-over New Ball vertical marker
+    if (maxOvers >= 80) {
+      const nbX = xScale(80);
+      svg.appendChild(
+        svgEl('line', {
+          x1: nbX,
+          y1: pad.top,
+          x2: nbX,
+          y2: pad.top + plotH,
+          stroke: 'rgba(232,195,90,0.45)',
+          'stroke-width': 1.2,
+          'stroke-dasharray': '4 4',
+        })
+      );
+      const pillW = 86;
+      const pillX = Math.max(pad.left + 2, Math.min(W - pad.right - pillW - 2, nbX - pillW / 2));
+      svg.appendChild(
+        svgEl('rect', {
+          x: pillX,
+          y: pad.top - 18,
+          width: pillW,
+          height: 15,
+          rx: 3,
+          fill: 'rgba(201,167,75,0.2)',
+          stroke: 'rgba(232,195,90,0.55)',
+          'stroke-width': 1,
+        })
+      );
+      const nbTxt = svgEl('text', {
+        x: pillX + pillW / 2,
+        y: pad.top - 7,
+        fill: '#e8c35a',
+        'font-size': 9.2,
+        'font-family': 'Courier Prime, monospace',
+        'font-weight': 700,
+        'text-anchor': 'middle',
+      });
+      nbTxt.textContent = 'NEW BALL 80 OV';
+      svg.appendChild(nbTxt);
+    }
+
+    // Target horizontal line + right-aligned pill
     const targetY = yScale(state.target);
     svg.appendChild(
       svgEl('line', {
@@ -406,101 +604,391 @@
         y1: targetY,
         x2: W - pad.right,
         y2: targetY,
-        stroke: 'rgba(114, 196, 140, 0.45)',
-        'stroke-width': 1.2,
-        'stroke-dasharray': '4 4',
+        stroke: 'rgba(114, 196, 140, 0.55)',
+        'stroke-width': 1.4,
+        'stroke-dasharray': '5 4',
       })
     );
+    const tLabel = `TARGET ${state.target}`;
+    const tPillW = tLabel.length * 6.8 + 14;
+    svg.appendChild(
+      svgEl('rect', {
+        x: W - pad.right - tPillW - 4,
+        y: Math.max(pad.top + 2, targetY - 17),
+        width: tPillW,
+        height: 15,
+        rx: 3,
+        fill: 'rgba(20, 58, 36, 0.92)',
+        stroke: 'rgba(114, 196, 140, 0.6)',
+        'stroke-width': 1,
+      })
+    );
+    const tTxt = svgEl('text', {
+      x: W - pad.right - tPillW / 2 - 4,
+      y: Math.max(pad.top + 13, targetY - 6),
+      fill: '#9be0b0',
+      'font-size': 9.5,
+      'font-family': 'Courier Prime, monospace',
+      'font-weight': 700,
+      'text-anchor': 'middle',
+    });
+    tTxt.textContent = tLabel;
+    svg.appendChild(tTxt);
 
-    // Required Par Trajectory (from start state to target at maxOvers)
-    const first = timeline[0];
+    // Match Required Par Trajectory: (0, 0) -> (state.maxOvers, state.target)
     svg.appendChild(
       svgEl('line', {
-        x1: xScale(first.oversFloat),
-        y1: yScale(first.runs),
-        x2: xScale(state.maxOvers),
+        x1: xScale(0),
+        y1: yScale(0),
+        x2: xScale(Math.min(state.maxOvers, maxOvers)),
         y2: yScale(state.target),
-        stroke: '#c9a74b',
+        stroke: '#e8c35a',
         'stroke-width': 1.8,
-        'stroke-dasharray': '6 5',
-        opacity: 0.85,
+        'stroke-dasharray': '7 5',
+        opacity: 0.82,
       })
     );
 
-    // Chasing Worm Path
-    const d = timeline
-      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(pt.oversFloat).toFixed(1)} ${yScale(pt.runs).toFixed(1)}`)
-      .join(' ');
+    // Mid-innings prior pace lead-in line from (0, 0) to first logged point
+    if (first.oversFloat > 0) {
+      const priorArea = `M ${xScale(0).toFixed(1)} ${yScale(0).toFixed(1)} L ${xScale(first.oversFloat).toFixed(1)} ${yScale(first.runs).toFixed(1)} L ${xScale(first.oversFloat).toFixed(1)} ${yScale(0).toFixed(1)} Z`;
+      svg.appendChild(svgEl('path', { d: priorArea, fill: 'url(#wormPriorGrad)' }));
+      svg.appendChild(
+        svgEl('line', {
+          x1: xScale(0),
+          y1: yScale(0),
+          x2: xScale(first.oversFloat),
+          y2: yScale(first.runs),
+          stroke: 'rgba(244, 238, 216, 0.45)',
+          'stroke-width': 1.9,
+          'stroke-dasharray': '3 4',
+        })
+      );
+    }
 
-    svg.appendChild(
-      svgEl('path', {
-        d,
-        fill: 'none',
-        stroke: '#f4eed8',
-        'stroke-width': 2.8,
-        'stroke-linejoin': 'round',
-        'stroke-linecap': 'round',
-      })
-    );
-
-    // Wicket markers & interactive hover points
-    for (const pt of timeline) {
-      const cx = xScale(pt.oversFloat);
-      const cy = yScale(pt.runs);
-
-      if (pt.isWicket) {
+    // Current-pace projection ray forward from latest point
+    if (last.crr > 0 && last.runs < state.target && last.oversFloat < maxOvers) {
+      const oversToTarget = (state.target - last.runs) / last.crr;
+      const endOv = Math.min(maxOvers, last.oversFloat + oversToTarget);
+      const endRuns = Math.min(state.target, last.runs + (endOv - last.oversFloat) * last.crr);
+      svg.appendChild(
+        svgEl('line', {
+          x1: xScale(last.oversFloat),
+          y1: yScale(last.runs),
+          x2: xScale(endOv),
+          y2: yScale(endRuns),
+          stroke: '#72c48c',
+          'stroke-width': 1.6,
+          'stroke-dasharray': '3 4',
+          opacity: 0.72,
+        })
+      );
+      if (last.oversFloat + oversToTarget <= maxOvers) {
         svg.appendChild(
           svgEl('circle', {
-            cx,
-            cy,
-            r: 5,
-            fill: '#d9483b',
-            stroke: '#f4eed8',
-            'stroke-width': 1.4,
+            cx: xScale(endOv),
+            cy: yScale(endRuns),
+            r: 3.5,
+            fill: '#72c48c',
+            opacity: 0.85,
           })
         );
       }
-
-      const hit = svgEl('circle', {
-        cx,
-        cy,
-        r: 7,
-        fill: 'transparent',
-        style: 'cursor:pointer',
-      });
-      hit.addEventListener('mouseenter', (e) => showTooltip(e, pt));
-      hit.addEventListener('mouseleave', hideTooltip);
-      svg.appendChild(hit);
     }
 
-    // Current head dot
-    const last = timeline[timeline.length - 1];
+    // Chasing Worm filled area + crisp stroke
+    if (timeline.length >= 2) {
+      const linePath = timeline
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xScale(pt.oversFloat).toFixed(1)} ${yScale(pt.runs).toFixed(1)}`)
+        .join(' ');
+      const areaPath = `${linePath} L ${xScale(last.oversFloat).toFixed(1)} ${yScale(0).toFixed(1)} L ${xScale(first.oversFloat).toFixed(1)} ${yScale(0).toFixed(1)} Z`;
+      svg.appendChild(svgEl('path', { d: areaPath, fill: 'url(#wormAreaGrad)' }));
+      svg.appendChild(
+        svgEl('path', {
+          d: linePath,
+          fill: 'none',
+          stroke: '#f6f0dc',
+          'stroke-width': 3,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round',
+        })
+      );
+    }
+
+    // Wicket pins with micro 'W' markers
+    for (const pt of timeline) {
+      if (!pt.isWicket) continue;
+      const cx = xScale(pt.oversFloat);
+      const cy = yScale(pt.runs);
+      svg.appendChild(
+        svgEl('line', {
+          x1: cx,
+          y1: cy + 6,
+          x2: cx,
+          y2: pad.top + plotH,
+          stroke: 'rgba(217, 72, 59, 0.35)',
+          'stroke-width': 1,
+          'stroke-dasharray': '2 3',
+        })
+      );
+      svg.appendChild(
+        svgEl('circle', {
+          cx,
+          cy,
+          r: 6.5,
+          fill: '#d9483b',
+          stroke: '#f6f0dc',
+          'stroke-width': 1.5,
+        })
+      );
+      const wt = svgEl('text', {
+        x: cx,
+        y: cy + 3,
+        fill: '#ffffff',
+        'font-size': 7.5,
+        'font-family': 'Barlow Condensed, sans-serif',
+        'font-weight': 800,
+        'text-anchor': 'middle',
+      });
+      wt.textContent = 'W';
+      svg.appendChild(wt);
+    }
+
+    // Live head marker + pulsing halo + floating callout pill
+    const headX = xScale(last.oversFloat);
+    const headY = yScale(last.runs);
     svg.appendChild(
       svgEl('circle', {
-        cx: xScale(last.oversFloat),
-        cy: yScale(last.runs),
-        r: 4.5,
+        cx: headX,
+        cy: headY,
+        r: 6,
         fill: '#e8c35a',
-        stroke: '#0a170f',
-        'stroke-width': 1.5,
+        class: 'live-dot-halo',
       })
+    );
+    svg.appendChild(
+      svgEl('circle', {
+        cx: headX,
+        cy: headY,
+        r: 5,
+        fill: '#e8c35a',
+        stroke: '#08120c',
+        'stroke-width': 1.8,
+      })
+    );
+
+    const callLabel = `${last.runs}/${last.wickets} (${last.oversLabel} ov)`;
+    const callW = callLabel.length * 6.5 + 14;
+    const callH = 19;
+    let callX = headX + 12;
+    if (callX + callW > W - pad.right - 2) callX = headX - callW - 12;
+    callX = Math.max(pad.left + 4, callX);
+    const callY = Math.max(pad.top + 4, Math.min(pad.top + plotH - callH - 4, headY - 24));
+    svg.appendChild(
+      svgEl('rect', {
+        x: callX,
+        y: callY,
+        width: callW,
+        height: callH,
+        rx: 4,
+        fill: 'rgba(8, 20, 13, 0.94)',
+        stroke: '#e8c35a',
+        'stroke-width': 1.2,
+      })
+    );
+    const callTxt = svgEl('text', {
+      x: callX + callW / 2,
+      y: callY + 13,
+      fill: '#f6f0dc',
+      'font-size': 10,
+      'font-family': 'Courier Prime, monospace',
+      'font-weight': 700,
+      'text-anchor': 'middle',
+    });
+    callTxt.textContent = callLabel;
+    svg.appendChild(callTxt);
+
+    // Synchronized crosshair group
+    const crossLine = svgEl('line', {
+      x1: 0,
+      y1: pad.top,
+      x2: 0,
+      y2: pad.top + plotH,
+      stroke: 'rgba(232, 195, 90, 0.72)',
+      'stroke-width': 1.2,
+      'stroke-dasharray': '3 3',
+      visibility: 'hidden',
+    });
+    const crossRing = svgEl('circle', {
+      cx: 0,
+      cy: 0,
+      r: 6,
+      fill: 'rgba(232, 195, 90, 0.25)',
+      stroke: '#f6f0dc',
+      'stroke-width': 1.6,
+      visibility: 'hidden',
+    });
+    svg.append(crossLine, crossRing);
+
+    chartRefs.worm = {
+      show(pt) {
+        const cx = xScale(pt.oversFloat);
+        const cy = yScale(pt.runs);
+        crossLine.setAttribute('x1', cx);
+        crossLine.setAttribute('x2', cx);
+        crossLine.setAttribute('visibility', 'visible');
+        crossRing.setAttribute('cx', cx);
+        crossRing.setAttribute('cy', cy);
+        crossRing.setAttribute('visibility', 'visible');
+      },
+      hide() {
+        crossLine.setAttribute('visibility', 'hidden');
+        crossRing.setAttribute('visibility', 'hidden');
+      },
+    };
+
+    bindPlotHover(
+      svg,
+      { left: pad.left, top: pad.top, width: plotW, height: plotH },
+      timeline,
+      maxOvers,
+      W,
+      H,
+      xScale,
+      el.chartTooltip,
+      (pt) => yScale(pt.runs)
     );
   }
 
   function renderWinChart(timeline) {
     const svg = el.winChartSvg;
     svg.innerHTML = '';
-    const W = 820;
-    const H = 150;
-    const pad = { top: 14, right: 24, bottom: 26, left: 50 };
+    const W = 860;
+    const H = 210;
+    const pad = { top: 22, right: 28, bottom: 38, left: 56 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
-    const maxOvers = Math.max(state.maxOvers, timeline[timeline.length - 1].oversFloat, 1);
+    const first = timeline[0];
+    const last = timeline[timeline.length - 1];
+    const maxOvers = Math.max(state.maxOvers, last.oversFloat, 1);
+
     const xScale = (ov) => pad.left + (ov / maxOvers) * plotW;
     const yScale = (pct) => pad.top + plotH - (pct / 100) * plotH;
 
-    [0, 50, 100].forEach((pct) => {
+    // Update model badge
+    const ciTxt = last.ci95 > 0 ? ` • ±${last.ci95.toFixed(1)}% CI` : '';
+    const regTxt = last.regime ? last.regime.replace('_', ' ') : 'MODEL';
+    el.winModelBadge.textContent = `${regTxt}${ciTxt}`;
+
+    // Gradients for 3 stacked outcome bands
+    const defs = svgEl('defs');
+    const mkGrad = (id, cTop, oTop, cBot, oBot) => {
+      const g = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+      g.appendChild(svgEl('stop', { offset: '0%', 'stop-color': cTop, 'stop-opacity': oTop }));
+      g.appendChild(svgEl('stop', { offset: '100%', 'stop-color': cBot, 'stop-opacity': oBot }));
+      return g;
+    };
+    defs.appendChild(mkGrad('bandWinGrad', '#3ea364', 0.62, '#3ea364', 0.2));
+    defs.appendChild(mkGrad('bandDrawGrad', '#c9a74b', 0.5, '#c9a74b', 0.22));
+    defs.appendChild(mkGrad('bandLossGrad', '#c84539', 0.45, '#c84539', 0.18));
+    svg.appendChild(defs);
+
+    // Subtle full-plot background frame
+    svg.appendChild(
+      svgEl('rect', {
+        x: pad.left,
+        y: pad.top,
+        width: plotW,
+        height: plotH,
+        fill: 'rgba(10, 24, 16, 0.55)',
+      })
+    );
+
+    // Stacked area rendering
+    if (timeline.length >= 2) {
+      const winTop = timeline.map((pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(pt.win).toFixed(1)}`);
+      const winBot = [...timeline]
+        .reverse()
+        .map((pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(0).toFixed(1)}`);
+      svg.appendChild(
+        svgEl('polygon', {
+          points: `${winTop.join(' ')} ${winBot.join(' ')}`,
+          fill: 'url(#bandWinGrad)',
+        })
+      );
+
+      const drawTop = timeline.map(
+        (pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(Math.min(100, pt.win + pt.draw)).toFixed(1)}`
+      );
+      const drawBot = [...timeline]
+        .reverse()
+        .map((pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(pt.win).toFixed(1)}`);
+      svg.appendChild(
+        svgEl('polygon', {
+          points: `${drawTop.join(' ')} ${drawBot.join(' ')}`,
+          fill: 'url(#bandDrawGrad)',
+        })
+      );
+
+      const lossTop = timeline.map((pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(100).toFixed(1)}`);
+      const lossBot = [...timeline]
+        .reverse()
+        .map((pt) => `${xScale(pt.oversFloat).toFixed(1)},${yScale(Math.min(100, pt.win + pt.draw)).toFixed(1)}`);
+      svg.appendChild(
+        svgEl('polygon', {
+          points: `${lossTop.join(' ')} ${lossBot.join(' ')}`,
+          fill: 'url(#bandLossGrad)',
+        })
+      );
+
+      // Crisp boundary strokes
+      const winStroke = timeline
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xScale(pt.oversFloat).toFixed(1)} ${yScale(pt.win).toFixed(1)}`)
+        .join(' ');
+      svg.appendChild(
+        svgEl('path', {
+          d: winStroke,
+          fill: 'none',
+          stroke: '#72c48c',
+          'stroke-width': 2.5,
+          'stroke-linejoin': 'round',
+        })
+      );
+      const wdStroke = timeline
+        .map(
+          (pt, i) =>
+            `${i === 0 ? 'M' : 'L'} ${xScale(pt.oversFloat).toFixed(1)} ${yScale(Math.min(100, pt.win + pt.draw)).toFixed(1)}`
+        )
+        .join(' ');
+      svg.appendChild(
+        svgEl('path', {
+          d: wdStroke,
+          fill: 'none',
+          stroke: '#e8c35a',
+          'stroke-width': 1.6,
+          'stroke-linejoin': 'round',
+        })
+      );
+    } else {
+      // Single snapshot: show full-height vertical probability column at the current over
+      const colW = 34;
+      const cx = Math.max(pad.left + 4, Math.min(W - pad.right - colW - 4, xScale(last.oversFloat) - colW / 2));
+      const yWin = yScale(last.win);
+      const yWD = yScale(Math.min(100, last.win + last.draw));
+      svg.appendChild(
+        svgEl('rect', { x: cx, y: pad.top, width: colW, height: Math.max(0, yWD - pad.top), fill: 'url(#bandLossGrad)', stroke: 'rgba(238,116,104,0.5)', 'stroke-width': 1 })
+      );
+      svg.appendChild(
+        svgEl('rect', { x: cx, y: yWD, width: colW, height: Math.max(0, yWin - yWD), fill: 'url(#bandDrawGrad)', stroke: 'rgba(232,195,90,0.5)', 'stroke-width': 1 })
+      );
+      svg.appendChild(
+        svgEl('rect', { x: cx, y: yWin, width: colW, height: Math.max(0, pad.top + plotH - yWin), fill: 'url(#bandWinGrad)', stroke: 'rgba(114,196,140,0.7)', 'stroke-width': 1 })
+      );
+    }
+
+    // Horizontal grid lines (0/25/50/75/100)
+    [0, 25, 50, 75, 100].forEach((pct) => {
       const y = yScale(pct);
       svg.appendChild(
         svgEl('line', {
@@ -508,15 +996,15 @@
           y1: y,
           x2: W - pad.right,
           y2: y,
-          stroke: pct === 50 ? 'rgba(201,167,75,0.3)' : 'rgba(244,238,216,0.12)',
-          'stroke-dasharray': pct === 50 ? '4 4' : 'none',
-          'stroke-width': 1,
+          stroke: pct === 50 ? 'rgba(232,195,90,0.48)' : pct === 0 || pct === 100 ? 'rgba(240,231,207,0.3)' : 'rgba(244,238,216,0.1)',
+          'stroke-dasharray': pct === 50 ? '5 4' : 'none',
+          'stroke-width': pct === 50 ? 1.2 : 1,
         })
       );
       const txt = svgEl('text', {
-        x: pad.left - 8,
+        x: pad.left - 10,
         y: y + 4,
-        fill: '#c2bba2',
+        fill: pct === 50 ? '#e8c35a' : '#c2bba2',
         'font-size': 10,
         'font-family': 'Courier Prime, monospace',
         'text-anchor': 'end',
@@ -525,195 +1013,179 @@
       svg.appendChild(txt);
     });
 
-    const d = timeline
-      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(pt.oversFloat).toFixed(1)} ${yScale(pt.win).toFixed(1)}`)
-      .join(' ');
-
-    svg.appendChild(
-      svgEl('path', {
-        d,
-        fill: 'none',
-        stroke: '#72c48c',
-        'stroke-width': 2.4,
-        'stroke-linejoin': 'round',
-      })
-    );
-
-    const last = timeline[timeline.length - 1];
-    const lbl = svgEl('text', {
-      x: pad.left + 6,
-      y: pad.top + 11,
-      fill: '#72c48c',
-      'font-size': 10.5,
-      'font-family': 'Courier Prime, monospace',
-    });
-    lbl.textContent = `WIN PROBABILITY (${state.batTeam}): ${last.win.toFixed(1)}%`;
-    svg.appendChild(lbl);
-  }
-
-  function showTooltip(event, pt) {
-    const tip = el.chartTooltip;
-    const frameRect = el.wormSvg.parentElement.getBoundingClientRect();
-    const x = event.clientX - frameRect.left + 12;
-    const y = event.clientY - frameRect.top - 10;
-    tip.innerHTML = `
-      <div><strong>${pt.oversLabel} ov</strong> (${pt.label})</div>
-      <div>Score: ${pt.runs}-${pt.wickets} &bull; CRR ${pt.crr.toFixed(2)}</div>
-      <div>Win: ${pt.win.toFixed(1)}% | Draw: ${pt.draw.toFixed(1)}% | Loss: ${pt.loss.toFixed(1)}%</div>
-    `;
-    tip.style.left = `${Math.min(x, frameRect.width - 210)}px`;
-    tip.style.top = `${Math.max(6, y)}px`;
-    tip.hidden = false;
-  }
-
-  function hideTooltip() {
-    el.chartTooltip.hidden = true;
-  }
-
-  // Record a delivery
-  function recordBall(code) {
-    const timeline = buildTimeline();
-    const cur = timeline[timeline.length - 1];
-    if (cur.runsNeeded <= 0 || cur.wicketsLeft <= 0 || cur.ballsLeft <= 0) {
-      return;
+    // Matching X-axis over ticks
+    const xTickStep = maxOvers <= 20 ? 2 : maxOvers <= 50 ? 5 : 10;
+    for (let ov = 0; ov <= maxOvers; ov += xTickStep) {
+      const x = xScale(ov);
+      svg.appendChild(
+        svgEl('line', {
+          x1: x,
+          y1: pad.top,
+          x2: x,
+          y2: pad.top + plotH,
+          stroke: ov === 0 ? 'rgba(240,231,207,0.3)' : 'rgba(244,238,216,0.06)',
+          'stroke-width': ov === 0 ? 1.2 : 1,
+        })
+      );
+      const txt = svgEl('text', {
+        x,
+        y: H - 17,
+        fill: '#c2bba2',
+        'font-size': 10,
+        'font-family': 'Courier Prime, monospace',
+        'text-anchor': 'middle',
+      });
+      txt.textContent = `${ov}ov`;
+      svg.appendChild(txt);
     }
 
-    const map = {
-      '0': { type: '0', runs: 0, legal: true, wicket: false, label: '•' },
-      '1': { type: '1', runs: 1, legal: true, wicket: false, label: '1' },
-      '2': { type: '2', runs: 2, legal: true, wicket: false, label: '2' },
-      '3': { type: '3', runs: 3, legal: true, wicket: false, label: '3' },
-      '4': { type: '4', runs: 4, legal: true, wicket: false, label: '4' },
-      '6': { type: '6', runs: 6, legal: true, wicket: false, label: '6' },
-      W: { type: 'W', runs: 0, legal: true, wicket: true, label: 'W' },
-      WD: { type: 'WD', runs: 1, legal: false, wicket: false, label: 'wd' },
-      NB: { type: 'NB', runs: 1, legal: false, wicket: false, label: 'nb' },
+    // Axis labels
+    const yTitle = svgEl('text', {
+      x: 16,
+      y: pad.top + plotH / 2,
+      fill: '#9f9880',
+      'font-size': 10,
+      'font-family': 'Barlow Condensed, sans-serif',
+      'font-weight': 700,
+      'letter-spacing': 2,
+      'text-anchor': 'middle',
+      transform: `rotate(-90 16 ${pad.top + plotH / 2})`,
+    });
+    yTitle.textContent = 'PROB %';
+    svg.appendChild(yTitle);
+
+    const xTitle = svgEl('text', {
+      x: pad.left + plotW / 2,
+      y: H - 3,
+      fill: '#9f9880',
+      'font-size': 10,
+      'font-family': 'Barlow Condensed, sans-serif',
+      'font-weight': 700,
+      'letter-spacing': 2,
+      'text-anchor': 'middle',
+    });
+    xTitle.textContent = 'OVERS';
+    svg.appendChild(xTitle);
+
+    // Wicket drop lines
+    for (const pt of timeline) {
+      if (!pt.isWicket) continue;
+      const wx = xScale(pt.oversFloat);
+      svg.appendChild(
+        svgEl('line', {
+          x1: wx,
+          y1: pad.top,
+          x2: wx,
+          y2: pad.top + plotH,
+          stroke: 'rgba(217, 72, 59, 0.72)',
+          'stroke-width': 1.2,
+          'stroke-dasharray': '3 3',
+        })
+      );
+    }
+
+    // Right-side summary outcome pills (stacked cleanly, never overlapping)
+    const tags = [
+      { label: `LOSS ${last.loss.toFixed(1)}%`, pctCenter: Math.min(100, last.win + last.draw) + last.loss / 2, color: '#f5aba4', border: 'rgba(238,116,104,0.55)', bg: 'rgba(72,22,18,0.9)' },
+      { label: `DRAW ${last.draw.toFixed(1)}%`, pctCenter: last.win + last.draw / 2, color: '#f3d27c', border: 'rgba(232,195,90,0.55)', bg: 'rgba(58,45,16,0.9)' },
+      { label: `WIN ${last.win.toFixed(1)}%`, pctCenter: last.win / 2, color: '#9be0b0', border: 'rgba(114,196,140,0.6)', bg: 'rgba(18,54,32,0.92)' },
+    ];
+    let lastTagY = pad.top - 6;
+    for (const t of tags) {
+      const tw = t.label.length * 6.2 + 12;
+      const th = 16;
+      const rawY = yScale(t.pctCenter) - th / 2;
+      const ty = Math.max(lastTagY + 4, Math.min(pad.top + plotH - th - 2, rawY));
+      lastTagY = ty + th;
+      const tx = W - pad.right - tw - 6;
+      svg.appendChild(
+        svgEl('rect', { x: tx, y: ty, width: tw, height: th, rx: 3, fill: t.bg, stroke: t.border, 'stroke-width': 1 })
+      );
+      const txt = svgEl('text', {
+        x: tx + tw / 2,
+        y: ty + 11.2,
+        fill: t.color,
+        'font-size': 9.2,
+        'font-family': 'Courier Prime, monospace',
+        'font-weight': 700,
+        'text-anchor': 'middle',
+      });
+      txt.textContent = t.label;
+      svg.appendChild(txt);
+    }
+
+    // Current win point dot
+    if (timeline.length >= 2) {
+      svg.appendChild(
+        svgEl('circle', {
+          cx: xScale(last.oversFloat),
+          cy: yScale(last.win),
+          r: 4.5,
+          fill: '#72c48c',
+          stroke: '#08120c',
+          'stroke-width': 1.6,
+        })
+      );
+    }
+
+    // Synchronized crosshair
+    const crossLine = svgEl('line', {
+      x1: 0,
+      y1: pad.top,
+      x2: 0,
+      y2: pad.top + plotH,
+      stroke: 'rgba(232, 195, 90, 0.72)',
+      'stroke-width': 1.2,
+      'stroke-dasharray': '3 3',
+      visibility: 'hidden',
+    });
+    const crossDot = svgEl('circle', {
+      cx: 0,
+      cy: 0,
+      r: 5,
+      fill: '#72c48c',
+      stroke: '#f6f0dc',
+      'stroke-width': 1.5,
+      visibility: 'hidden',
+    });
+    svg.append(crossLine, crossDot);
+
+    chartRefs.win = {
+      show(pt) {
+        const cx = xScale(pt.oversFloat);
+        const cy = yScale(pt.win);
+        crossLine.setAttribute('x1', cx);
+        crossLine.setAttribute('x2', cx);
+        crossLine.setAttribute('visibility', 'visible');
+        crossDot.setAttribute('cx', cx);
+        crossDot.setAttribute('cy', cy);
+        crossDot.setAttribute('visibility', 'visible');
+      },
+      hide() {
+        crossLine.setAttribute('visibility', 'hidden');
+        crossDot.setAttribute('visibility', 'hidden');
+      },
     };
 
-    const ev = map[code];
-    if (!ev) return;
-    state.ballsLog.push(ev);
-    render();
+    bindPlotHover(
+      svg,
+      { left: pad.left, top: pad.top, width: plotW, height: plotH },
+      timeline,
+      maxOvers,
+      W,
+      H,
+      xScale,
+      el.winChartTooltip,
+      (pt) => yScale(pt.win)
+    );
   }
 
-  function loadPreset(name) {
-    userSetMaxOvers = false;
-    state.ballsLog = [];
-    state.creaseBatters = [];
-    if (name === 'fresh') {
-      state.batTeam = 'AUSTRALIA';
-      state.bowlTeam = 'ENGLAND';
-      state.target = 285;
-      state.maxOvers = 90;
-      state.startRuns = 0;
-      state.startWickets = 0;
-      state.startBalls = 0;
-    } else if (name === 'headingley') {
-      state.batTeam = 'ENGLAND';
-      state.bowlTeam = 'AUSTRALIA';
-      state.target = 359;
-      state.maxOvers = 135;
-      state.startRuns = 286;
-      state.startWickets = 9;
-      state.startBalls = 110 * 6;
-    } else if (name === 'gabba') {
-      state.batTeam = 'INDIA';
-      state.bowlTeam = 'AUSTRALIA';
-      state.target = 328;
-      state.maxOvers = 97;
-      state.startRuns = 0;
-      state.startWickets = 0;
-      state.startBalls = 0;
-    } else if (name === 'tight') {
-      state.batTeam = 'AUSTRALIA';
-      state.bowlTeam = 'INDIA';
-      state.target = 260;
-      state.maxOvers = 90;
-      state.startRuns = 218;
-      state.startWickets = 7;
-      state.startBalls = 81 * 6;
-    }
-    render();
-  }
-
-  // Event Listeners
-  document.querySelectorAll('.ball-btn').forEach((btn) => {
-    btn.addEventListener('click', () => recordBall(btn.dataset.ball));
-  });
-
-  document.getElementById('undoBtn').addEventListener('click', () => {
-    if (state.ballsLog.length > 0) {
-      state.ballsLog.pop();
-      render();
-    }
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    state.ballsLog = [];
-    render();
-  });
-
+  // Ground theme toggle (visual only)
   document.querySelectorAll('.seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.ground = btn.dataset.ground;
       render();
     });
-  });
-
-  document.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
-  });
-
-  // Setup Modal
-  document.getElementById('openSetupBtn').addEventListener('click', () => {
-    document.getElementById('inGround').value = state.ground;
-    document.getElementById('inBatTeam').value = state.batTeam;
-    document.getElementById('inBowlTeam').value = state.bowlTeam;
-    document.getElementById('inTarget').value = state.target;
-    document.getElementById('inMaxOvers').value = state.maxOvers;
-    document.getElementById('inStartRuns').value = state.startRuns;
-    document.getElementById('inStartWickets').value = state.startWickets;
-    document.getElementById('inStartOvers').value = formatOvers(state.startBalls);
-    el.setupDialog.showModal();
-  });
-
-  document.getElementById('closeSetupBtn').addEventListener('click', () => el.setupDialog.close());
-  document.getElementById('cancelSetupBtn').addEventListener('click', () => el.setupDialog.close());
-
-  el.setupForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const parsedBalls = parseOversInput(document.getElementById('inStartOvers').value);
-    if (parsedBalls === null) return;
-
-    state.ground = document.getElementById('inGround').value;
-    state.batTeam = (document.getElementById('inBatTeam').value || 'BATTING').toUpperCase();
-    state.bowlTeam = (document.getElementById('inBowlTeam').value || 'BOWLING').toUpperCase();
-    state.target = Math.max(1, parseInt(document.getElementById('inTarget').value, 10) || 250);
-    state.maxOvers = Math.max(1, parseInt(document.getElementById('inMaxOvers').value, 10) || 90);
-    userSetMaxOvers = true;
-    state.startRuns = Math.max(0, parseInt(document.getElementById('inStartRuns').value, 10) || 0);
-    state.startWickets = Math.min(9, Math.max(0, parseInt(document.getElementById('inStartWickets').value, 10) || 0));
-    state.startBalls = Math.min(state.maxOvers * 6, parsedBalls);
-    state.ballsLog = [];
-    state.creaseBatters = [];
-
-    el.setupDialog.close();
-    render();
-  });
-
-  // Keyboard shortcuts
-  document.addEventListener('keydown', (e) => {
-    if (el.setupDialog.open) return;
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-    const key = e.key.toLowerCase();
-    if (['0', '1', '2', '3', '4', '6'].includes(key)) recordBall(key);
-    else if (key === 'w') recordBall('W');
-    else if (key === 'z') {
-      if (state.ballsLog.length > 0) {
-        state.ballsLog.pop();
-        render();
-      }
-    }
   });
 
   // Quietly poll keyless live_state.json (written by private poller.py) if present
@@ -744,9 +1216,7 @@
       }
 
       const liveLegalBalls = parseOversInput(data.overs) ?? 0;
-      if (!userSetMaxOvers) {
-        state.maxOvers = estimateMaxOvers(data, liveLegalBalls);
-      }
+      state.maxOvers = estimateMaxOvers(data, liveLegalBalls);
 
       if (Array.isArray(data.balls) && data.balls.length > 0) {
         state.startRuns = 0;
@@ -798,6 +1268,13 @@
       render();
       if (data.statusText) {
         el.matchStatusBanner.textContent = data.statusText.toUpperCase();
+      }
+      if (el.liveUpdatedAt) {
+        const hitsPart =
+          Number.isFinite(Number(data.dailyHitsUsed)) && Number.isFinite(Number(data.dailyHitCap))
+            ? ` • ${data.dailyHitsUsed}/${data.dailyHitCap} hits`
+            : '';
+        el.liveUpdatedAt.textContent = `Last updated: ${data.updatedAt}${hitsPart}`;
       }
     } catch {
       // No live_state.json present (manual / static mode)
